@@ -12,4 +12,4 @@ pkg/
 HANDOFF.md
 apps/web/test-results/
 apps/web/playwright-report/
-.env
+config.bat
