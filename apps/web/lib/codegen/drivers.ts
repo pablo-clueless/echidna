@@ -1,4 +1,5 @@
 import type { BoardFamily, FirmwareTarget, Peripheral, Pin } from "./model";
+import { alarmCall, hasAlarm } from "./alarm";
 
 /** The segments each numeral lights on a 7-segment digit: a in bit 0 to g in bit 6. */
 export const SEGMENT_DIGITS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f] as const;
@@ -292,7 +293,10 @@ export const cDriverCalls = (
       loop.push(
         `apa102_show(${pins}, second % 3 == 0 ? 255 : 0, second % 3 == 1 ? 255 : 0, second % 3 == 2 ? 255 : 0);`,
       );
-    if (p.type === "tone") loop.push(`beep(${pins});`);
+    if (p.type === "tone") {
+      const alarm = alarmCall(p);
+      loop.push(`${alarm ? `if (${alarm}) ` : ""}beep(${pins});`);
+    }
   }
   return { setup, loop };
 };
@@ -491,7 +495,10 @@ export const goDriverCalls = (
       loop.push(
         `apa102Show(${pins}, colours[second%3][0], colours[second%3][1], colours[second%3][2])`,
       );
-    if (p.type === "tone") loop.push(`beep(${pins})`);
+    if (p.type === "tone") {
+      const alarm = alarmCall(p, "alarmNow");
+      loop.push(...(alarm ? [`if ${alarm} {`, `${T}beep(${pins})`, "}"] : [`beep(${pins})`]));
+    }
   }
   return { setup, loop };
 };
@@ -692,7 +699,10 @@ export const rustDriverCalls = (
       loop.push(`max7219_show(${pins}, if second % 2 == 1 { right } else { left });`);
     }
     if (p.type === "apa102") loop.push(`apa102_show(${pins}, COLOURS[second % 3]);`);
-    if (p.type === "tone") loop.push(`beep(${pins});`);
+    if (p.type === "tone") {
+      const alarm = alarmCall(p);
+      loop.push(...(alarm ? [`if ${alarm} {`, `    beep(${pins});`, "}"] : [`beep(${pins});`]));
+    }
   }
   return { setup, loop };
 };
@@ -704,7 +714,7 @@ export const rustDriverCalls = (
  */
 export const rustNeeds = (t: FirmwareTarget) => {
   const n = needs(t);
-  return { chrono: n.clock && t.family === "raspberryPi", timing: n.any };
+  return { chrono: (n.clock && t.family === "raspberryPi") || hasAlarm(t), timing: n.any };
 };
 
 /**
@@ -864,7 +874,10 @@ export const javaDriverCalls = (
         "int colour = now.getSecond() % 3;",
         `apa102Show(${pins}, colour == 0 ? 255 : 0, colour == 1 ? 255 : 0, colour == 2 ? 255 : 0);`,
       );
-    if (p.type === "tone") loop.push(`beep(${pins});`);
+    if (p.type === "tone") {
+      const alarm = alarmCall(p, "alarmNow");
+      loop.push(`${alarm ? `if (${alarm}) ` : ""}beep(${pins});`);
+    }
   }
   return { setup, loop, clock };
 };

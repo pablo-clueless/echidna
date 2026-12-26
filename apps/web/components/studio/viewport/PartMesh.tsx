@@ -47,6 +47,8 @@ type Props = {
   powered?: boolean | undefined;
   /** The air temperature a display's program would read, in degrees Celsius. */
   celsius?: number | undefined;
+  /** For a buzzer with an alarm, when it goes off, in minutes after midnight. */
+  alarm?: number | undefined;
 };
 
 const v3 = (x: number, y: number, z = 0) => new Vector3(x, y, z);
@@ -658,10 +660,11 @@ export const PartMesh = ({
   closed,
   powered = false,
   celsius,
+  alarm,
 }: Props) => {
   if (footprintId === "header/ds18b20") return <To92 marking="18B20" />;
   if (footprintId.startsWith("header/"))
-    return <HeaderModule specId={specId} powered={powered} celsius={celsius} />;
+    return <HeaderModule specId={specId} powered={powered} celsius={celsius} alarm={alarm} />;
   if (footprintId.startsWith("module/")) return <ModuleBlock footprintId={footprintId} />;
   if (footprintId.startsWith("drone/")) return <DroneMesh footprintId={footprintId} />;
   if (footprintId.startsWith("phone/")) return <PhoneMesh footprintId={footprintId} />;

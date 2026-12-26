@@ -57,4 +57,15 @@ describe("buzzerTone", () => {
     expect(buzzerTone("buzzer-12v", 3500)).toBeGreaterThan(0);
     expect(buzzerTone("resistor", 0)).toBe(0);
   });
+
+  it("waits for an alarm, then sounds for that minute", () => {
+    const at = (h: number, m: number, s = 0) => new Date(2026, 0, 5, h, m, s).getTime();
+    const sounds = (time: number) =>
+      [0, 1000].some((later) => buzzerTone("buzzer-module-active", time + later, 7 * 60) > 0);
+    expect(sounds(at(6, 59, 57))).toBe(false);
+    expect(sounds(at(7, 0))).toBe(true);
+    expect(sounds(at(7, 0, 58))).toBe(true);
+    expect(sounds(at(7, 1))).toBe(false);
+    expect(sounds(at(19, 0))).toBe(false);
+  });
 });

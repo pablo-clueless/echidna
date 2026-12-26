@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { AccountPage } from "@/components/account/AccountPage";
 import { AdminSidebar, type Section } from "./AdminSidebar";
 import { adminState } from "@/lib/server/admin";
-import { counts } from "@/lib/waitlist/store";
+import { counts } from "@/lib/members/store";
 import { totpUri } from "@/lib/server/totp";
 import { UnlockForm } from "./UnlockForm";
 import { db } from "@/lib/server/db";

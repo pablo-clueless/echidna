@@ -1,6 +1,7 @@
 import { file, type GeneratedCode, header, indent, lineComment, SPEED_OF_SOUND } from "./common";
 import { drivenPins, isDriven, rustDriverCalls, rustDrivers, rustNeeds } from "./drivers";
 import { type FirmwareTarget, ident, type Peripheral } from "./model";
+import { ALARM_FUNCTIONS, alarmCall, hasAlarm } from "./alarm";
 import { piConfigLines } from "./linux";
 
 /** Rust names are snake case: `S1` → `s1`. */
@@ -237,6 +238,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
 
   const drivers = rustDrivers(t);
   if (drivers.length) helpers.push(...(helpers.length ? [""] : []), ...drivers);
+  if (hasAlarm(t)) helpers.push(...(helpers.length ? [""] : []), ...ALARM_FUNCTIONS.rust);
   const calls = rustDriverCalls(t, drivenPin, (pin) => `${pin}.write(high.into())`);
 
   const setup: string[] = [];
@@ -297,7 +299,9 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
       case "output":
         setup.push(`let mut ${v} = gpio.get(${p.pin.gpio})?.into_output(); // ${p.name}`);
-        loop.push(`if on { ${v}.set_high() } else { ${v}.set_low() }`);
+        loop.push(
+          `if ${["on", alarmCall(p)].filter(Boolean).join(" && ")} { ${v}.set_high() } else { ${v}.set_low() }`,
+        );
         break;
       case "input":
         setup.push(`let ${v} = gpio.get(${p.pin.gpio})?.into_input(); // ${p.name}`);

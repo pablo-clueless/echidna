@@ -28,6 +28,8 @@ type Props = {
   powered: boolean;
   /** The air temperature its program would read, for screens that show it. */
   celsius?: number | undefined;
+  /** For a buzzer with an alarm, when it goes off, in minutes after midnight. */
+  alarm?: number | undefined;
 };
 
 /** How high a module's board stands on its header's plastic, and how thick it is. */
@@ -789,13 +791,15 @@ const SoundRings = ({ y }: { y: number }) => (
 export const BuzzerCan = ({
   specId,
   powered,
+  alarm,
   y = 0,
 }: {
   specId: string;
   powered: boolean;
+  alarm?: number | undefined;
   y?: number;
 }) => {
-  const sounding = useBuzzerTone(specId, powered) > 0;
+  const sounding = useBuzzerTone(specId, powered, alarm) > 0;
   const open = specId === "buzzer-module-passive";
   const height = open ? 8.5 : 9.5;
   return (
@@ -823,7 +827,7 @@ export const BuzzerCan = ({
   );
 };
 
-const BuzzerModule = ({ specId, powered }: Props) => (
+const BuzzerModule = ({ specId, powered, alarm }: Props) => (
   <group>
     <Pcb
       w={32}
@@ -833,7 +837,7 @@ const BuzzerModule = ({ specId, powered }: Props) => (
     />
     <Strip count={3} x={14.4} z={0} along="z" />
     <group position={[-7.5, 0, 0]}>
-      <BuzzerCan specId={specId} powered={powered} y={TOP} />
+      <BuzzerCan specId={specId} powered={powered} alarm={alarm} y={TOP} />
     </group>
     <Chip x={3} z={-3.6} w={2.9} d={1.3} legs={2} h={1} />
     <Passives x={3} z={3} count={2} />
@@ -865,7 +869,7 @@ const LightSensor = ({ powered }: { powered: boolean }) => (
  * A dev board or plug-in module as it really looks, with its screen, lights or sound rings on while it is powered.
  * @returns The model, or `null` for a part with none here.
  */
-export const HeaderModule = ({ specId, powered, celsius }: Props): ReactNode => {
+export const HeaderModule = ({ specId, powered, celsius, alarm }: Props): ReactNode => {
   const kind = SCREENS[specId];
   switch (specId) {
     case "raspberry-pi-4":
@@ -887,7 +891,7 @@ export const HeaderModule = ({ specId, powered, celsius }: Props): ReactNode => 
       return <Apa102 powered={powered} />;
     case "buzzer-module-active":
     case "buzzer-module-passive":
-      return <BuzzerModule specId={specId} powered={powered} />;
+      return <BuzzerModule specId={specId} powered={powered} alarm={alarm} />;
     case "lcd-1602-pcf8574":
       return (
         <Lcd powered={powered} celsius={celsius} w={80} d={36} x={-38} colour={colours.green} />

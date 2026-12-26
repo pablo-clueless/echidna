@@ -1,10 +1,6 @@
 import { compareViolations, type Violation } from "@echidna/core";
 
-export type DrawerMode = "clean" | "peek" | "expanded";
-
 export type VerdictKey = "fail" | "likelyFail" | "warn";
-
-export const PEEK_COUNT = 2;
 
 /**
  * Keeps only actionable violations (warn and fail), ordered worst first.
@@ -15,16 +11,7 @@ export const toIssues = (violations: readonly Violation[]): Violation[] =>
   violations.filter((v) => v.severity !== "pass").sort(compareViolations);
 
 /**
- * Chooses how the validator drawer presents itself.
- * @param issueCount - Number of warn or fail issues.
- * @param expanded - Whether the user has expanded the drawer.
- * @returns `clean` when nothing is wrong, otherwise `peek` or `expanded`.
- */
-export const drawerMode = (issueCount: number, expanded: boolean): DrawerMode =>
-  issueCount === 0 ? "clean" : expanded ? "expanded" : "peek";
-
-/**
- * Counts issues by severity for the drawer summary.
+ * Counts issues by severity for the validator's summary.
  * @param issues - Warn and fail issues.
  * @returns Fail and warn totals.
  */

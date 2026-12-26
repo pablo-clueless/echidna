@@ -4,9 +4,9 @@
     "imageAlt": "La página de inicio de Echidna: «Comprueba que funciona antes de construirlo.» junto a una placa de desarrollo en 3D con todas las comprobaciones superadas."
   },
   "Home": {
-    "joinWaitlist": "Unirse a la lista de espera",
-    "signIn": "Iniciar sesión",
+    "openStudio": "Abrir el estudio",
     "footer": "Echidna está en una fase temprana de desarrollo.",
+    "builtBy": "Diseñado y desarrollado por <author></author>",
     "hero": {
       "eyebrow": "Un estudio 3D para placas de circuito y dispositivos",
       "titleTop": "Comprueba que <mark>funciona</mark>",
@@ -91,7 +91,7 @@
     },
     "cta": {
       "heading": "Empieza con una placa en blanco",
-      "body": "Únete a la lista de espera y, cuando recibas tu invitación, elige una pieza de la biblioteca y mira su veredicto al colocarla.",
+      "body": "Regístrate con tu correo, elige una pieza de la biblioteca y mira su veredicto al colocarla.",
       "eyebrow": "Empieza a construir"
     },
     "assembly": {
@@ -166,51 +166,29 @@
     "limited": "Demasiados intentos. Espera un rato y vuelve a intentarlo.",
     "failed": "Algo ha salido mal. Inténtalo de nuevo."
   },
-  "Waitlist": {
-    "title": "Únete a la lista de espera",
-    "body": "Por ahora, Echidna solo está disponible con invitación. Deja tu correo y te escribiremos cuando llegue tu turno.",
-    "email": "Correo electrónico",
-    "note": "¿Qué te gustaría construir? (opcional)",
-    "submit": "Unirme a la lista",
-    "sentTitle": "Revisa tu correo",
-    "sentBody": "Si esta dirección aún no está en la lista, le hemos enviado un enlace de confirmación. El enlace funciona durante 48 horas.",
-    "privacy": "Usamos tu correo solo para la lista de espera, tu invitación y el inicio de sesión. Cada mensaje incluye un enlace para eliminar tus datos.",
-    "invited": "¿Ya tienes invitación?",
-    "confirm": {
-      "title": "Confirma tu correo",
-      "body": "Pulsa el botón para ocupar tu lugar en la lista de espera.",
-      "button": "Confirmar mi correo",
-      "done": "Ya estás en la lista. Te escribiremos cuando llegue tu turno.",
-      "invalid": "Este enlace ha caducado o ya se ha usado. Si aún no has confirmado, vuelve a apuntarte para recibir otro."
-    },
-    "leave": {
-      "title": "Eliminar mis datos",
-      "body": "Esto elimina tu correo de Echidna, junto con tu lugar en la lista y tu cuenta. No se puede deshacer.",
-      "button": "Eliminar mis datos",
-      "done": "Tus datos se han eliminado.",
-      "invalid": "Este enlace no es válido."
-    }
+  "DeleteData": {
+    "title": "Eliminar mis datos",
+    "body": "Esto elimina de Echidna tu correo, tu cuenta y tu proyecto guardado. No se puede deshacer.",
+    "button": "Eliminar mis datos",
+    "done": "Tus datos se han eliminado.",
+    "invalid": "Este enlace no es válido."
   },
   "SignIn": {
-    "title": "Iniciar sesión",
-    "body": "Te enviaremos un enlace por correo. No necesitas contraseña.",
+    "title": "Inicia sesión o regístrate",
+    "body": "Te enviaremos un enlace por correo. No necesitas contraseña y, si es tu primera vez, el enlace crea tu cuenta.",
     "submit": "Enviarme un enlace",
     "sentTitle": "Revisa tu correo",
-    "sentBody": "Si esta dirección tiene invitación, le llegará un enlace de inicio de sesión. El enlace funciona durante 15 minutos.",
+    "sentBody": "Te hemos enviado un enlace de inicio de sesión. Funciona durante 15 minutos. Si no llega, revisa la carpeta de spam.",
     "expired": "Ese enlace ha caducado o ya se ha usado. Pide otro.",
     "confirmTitle": "Iniciar sesión en Echidna",
     "confirmButton": "Iniciar sesión",
-    "notInvited": "¿Aún no tienes invitación?"
+    "email": "Correo electrónico",
+    "privacy": "Usamos tu correo solo para iniciar sesión y guardamos tu proyecto para que puedas retomarlo. Cuando tengas cuenta, cada correo incluirá un enlace para eliminar tus datos."
   },
   "Emails": {
-    "confirm": {
-      "subject": "Confirma tu lugar en la lista de espera de Echidna",
-      "body": "Confirma tu correo para unirte a la lista de espera de Echidna. El enlace funciona durante 48 horas. Si no lo has pedido tú, ignora este mensaje.",
-      "button": "Confirmar mi correo"
-    },
     "invite": {
       "subject": "Tienes una invitación a Echidna",
-      "body": "Ha llegado tu turno. Inicia sesión con esta dirección de correo para abrir el estudio de Echidna.",
+      "body": "Ya tienes acceso a Echidna. Inicia sesión con esta dirección de correo para abrir el estudio.",
       "button": "Iniciar sesión"
     },
     "signIn": {
@@ -218,7 +196,7 @@
       "body": "Usa este enlace para iniciar sesión en Echidna. Funciona una sola vez, durante 15 minutos. Si no lo has pedido tú, ignora este mensaje.",
       "button": "Iniciar sesión"
     },
-    "leave": "Eliminar mis datos"
+    "delete": "Eliminar mis datos"
   },
   "Preferences": {
     "language": "Idioma",
@@ -381,6 +359,10 @@
         "steady": "Suena a {frequency} mientras recibe alimentación.",
         "beeping": "Pita a {frequency}, tal como lo controla el programa generado.",
         "unpowered": "En silencio: no recibe la alimentación que necesita.",
+        "alarm": "Hora de la alarma",
+        "removeAlarm": "Quitar la alarma",
+        "alarmHint": "Sin alarma, pita todo el tiempo.",
+        "waiting": "En silencio hasta las {time}; después pita durante un minuto.",
         "mute": "Silenciar",
         "unmute": "Activar sonido"
       },
@@ -463,7 +445,7 @@
       "fails": "{count, plural, one {# fallo} other {# fallos}}",
       "warns": "{count, plural, one {# advertencia} other {# advertencias}}",
       "expand": "Mostrar todos los problemas",
-      "collapse": "Mostrar menos",
+      "close": "Cerrar",
       "fail": "Fallo",
       "likelyFail": "Probable fallo",
       "warn": "Advertencia",
@@ -917,7 +899,22 @@
       "library": "Componentes",
       "assistant": "Asistente de IA"
     },
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "sync": {
+      "loading": "Abriendo tu proyecto",
+      "saving": "Guardando",
+      "saved": "Guardado",
+      "offline": "Aún no se ha guardado en tu cuenta. Reintentando.",
+      "signedOut": "Has cerrado sesión. Vuelve a iniciarla para guardar en tu cuenta.",
+      "failed": "No se ha podido guardar este proyecto en tu cuenta. Expórtalo para conservar una copia.",
+      "unreadable": "Tu proyecto guardado necesita una versión más reciente de Echidna. Recarga la página. Los cambios que hagas aquí no se guardan en tu cuenta.",
+      "conflict": {
+        "title": "¿Qué proyecto quieres conservar?",
+        "body": "Tu cuenta tiene otro proyecto, guardado el {time}. El que no conserves se reemplazará.",
+        "device": "Conservar el de este dispositivo",
+        "account": "Conservar el de mi cuenta"
+      }
+    }
   },
   "Parts": {
     "dc-supply": {

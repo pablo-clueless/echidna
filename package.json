@@ -14,6 +14,8 @@
     "prettier:write": "prettier --write .",
     "prettier:check": "prettier --check .",
     "test": "turbo run test",
+    "db:migrate": "pnpm --filter @echidna/web db:migrate",
+    "db:migrate:live": "node apps/web/scripts/migrate.mjs --live",
     "rust:check": "cargo check --workspace --all-targets",
     "rust:test": "cargo test --workspace",
     "rust:lint": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings"

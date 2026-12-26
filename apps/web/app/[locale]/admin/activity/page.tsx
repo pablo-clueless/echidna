@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { adminPage, readQuery, type SearchParams } from "@/components/admin/adminPage";
 import { Pager } from "@/components/admin/Pager";
-import { listLog } from "@/lib/waitlist/store";
+import { listLog } from "@/lib/members/store";
 import { db } from "@/lib/server/db";
 
 export const metadata: Metadata = { title: "Activity", robots: { index: false } };

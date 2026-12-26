@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 import { AccountPage } from "@/components/account/AccountPage";
 import { EmailForm } from "@/components/account/EmailForm";
-import { Link, redirect } from "@/i18n/navigation";
 import { currentLocale } from "@/i18n/locale";
+import { redirect } from "@/i18n/navigation";
 import { viewer } from "@/lib/server/auth";
 
 export const generateMetadata = async (): Promise<Metadata> => ({
@@ -16,11 +16,7 @@ type Props = { searchParams: Promise<{ error?: string }> };
 
 const SignInPage = async ({ searchParams }: Props) => {
   if (await viewer()) return redirect({ href: "/studio", locale: await currentLocale() });
-  const [{ error }, t, tWaitlist] = await Promise.all([
-    searchParams,
-    getTranslations("SignIn"),
-    getTranslations("Waitlist"),
-  ]);
+  const [{ error }, t] = await Promise.all([searchParams, getTranslations("SignIn")]);
   return (
     <AccountPage title={t("title")} body={t("body")}>
       {error && (
@@ -33,10 +29,9 @@ const SignInPage = async ({ searchParams }: Props) => {
         submit={t("submit")}
         sentTitle={t("sentTitle")}
         sentBody={t("sentBody")}
-      />
-      <p className="text-muted-foreground border-t pt-6 text-sm">
-        {t("notInvited")} <Link href="/waitlist">{tWaitlist("title")}</Link>
-      </p>
+      >
+        <p className="text-muted-foreground text-xs">{t("privacy")}</p>
+      </EmailForm>
     </AccountPage>
   );
 };

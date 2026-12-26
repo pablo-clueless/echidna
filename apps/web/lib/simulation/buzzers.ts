@@ -51,14 +51,23 @@ export const buzzerPowered = (
 };
 
 /**
+ * Whether a buzzer's program is sounding it: for the minute its alarm is set for, or always without one.
+ * @param now - The time.
+ * @param alarm - The alarm, in minutes after midnight, local time.
+ */
+export const alarmRinging = (now: Date, alarm: number | undefined): boolean =>
+  alarm === undefined || now.getHours() * 60 + now.getMinutes() === alarm;
+
+/**
  * The tone a powered buzzer makes at a moment.
  * @param specId - The buzzer's spec ID.
  * @param time - Milliseconds since the epoch.
+ * @param alarm - The local time it waits for, in minutes after midnight; without one it sounds all the time.
  * @returns Its frequency in hertz, or 0 while it is silent.
  */
-export const buzzerTone = (specId: string, time: number): number => {
+export const buzzerTone = (specId: string, time: number, alarm?: number): number => {
   const buzzer = BUZZERS[specId];
-  if (!buzzer) return 0;
+  if (!buzzer || !alarmRinging(new Date(time), alarm)) return 0;
   const sounding =
     buzzer.drive === "supply" ||
     (buzzer.drive === "pin" ? Math.floor(time / 1000) % 2 === 0 : time % 1000 < BEEP.milliseconds);

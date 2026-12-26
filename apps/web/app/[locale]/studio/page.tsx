@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import * as rootParams from "next/root-params";
+import { connection } from "next/server";
 import { hasLocale } from "next-intl";
 import type { Metadata } from "next";
 
@@ -27,11 +28,14 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-/** The studio, for people who have been invited; everyone else is shown the waitlist. */
+/** The studio, for people who are signed in; everyone else is asked to sign in or up. */
 const StudioPage = async () => {
+  // Never cached: who may see it depends on the request.
+  await connection();
   if (studioOpen()) return <StudioShell />;
-  if (await viewer()) return <StudioShell signedIn />;
-  return redirect({ href: "/waitlist", locale: await currentLocale() });
+  const who = await viewer();
+  if (who) return <StudioShell userId={who.userId} />;
+  return redirect({ href: "/sign-in", locale: await currentLocale() });
 };
 
 export default StudioPage;

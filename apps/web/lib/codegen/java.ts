@@ -10,6 +10,7 @@ import {
 } from "./common";
 import { drivenPins, isDriven, javaDriverCalls, javaDrivers } from "./drivers";
 import { type FirmwareTarget, ident, type Peripheral } from "./model";
+import { ALARM_FUNCTIONS, alarmCall, hasAlarm } from "./alarm";
 import { piConfigLines } from "./linux";
 
 /** Java names are camel case: `S1` → `s1`. */
@@ -35,7 +36,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
       : has("hcsr04")
         ? ["import java.util.Optional;"]
         : []),
-    ...(calls.clock ? ["import java.time.LocalTime;"] : []),
+    ...(calls.clock || hasAlarm(t) ? ["import java.time.LocalTime;"] : []),
     ...(gpio
       ? [
           "import com.pi4j.Pi4J;",
@@ -95,6 +96,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
     );
 
   if (drivers.length) helpers.push(...(helpers.length ? [""] : []), ...drivers);
+  if (hasAlarm(t)) helpers.push(...(helpers.length ? [""] : []), ...ALARM_FUNCTIONS.java);
 
   const setup: string[] = [];
   if (gpio) setup.push("Context pi4j = Pi4J.newAutoContext();");
@@ -152,7 +154,9 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
       case "output":
         setup.push(`DigitalOutput ${v} = pi4j.digitalOutput().create(${p.pin.gpio}); // ${p.name}`);
-        loop.push(`if (on) ${v}.high(); else ${v}.low();`);
+        loop.push(
+          `if (${["on", alarmCall(p, "alarmNow")].filter(Boolean).join(" && ")}) ${v}.high(); else ${v}.low();`,
+        );
         break;
       case "input":
         setup.push(`DigitalInput ${v} = pi4j.digitalInput().create(${p.pin.gpio}); // ${p.name}`);

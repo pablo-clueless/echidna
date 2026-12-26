@@ -100,17 +100,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A live screen in the inspector for a selected display: lit only while the simulation gives it a supply it runs from, saying why when it is dark, and showing the time now, with the project's ambient temperature when a temperature sensor is plugged into the same board.
 - Dev boards, sensors, displays and buzzers look like the real parts in the 3D view, at their real sizes, instead of a bare pin header. Screens light up and show the time while the simulation powers them, status LEDs come on, and the board grows when a part doesn't fit on it.
 - Buzzers are heard: each sounds as the generated program drives it, with a mute button in the 3D view's toolbar and the inspector.
+- Alarm time for a buzzer plugged into a Raspberry Pi, set in the inspector: it stays silent until then and beeps for a minute, in the simulation and in the generated programs. The alarm clock project starts at 07:00.
+- `pnpm db:migrate:live` updates a hosted database: it asks for the address without showing it, lists what it will apply and waits for a yes.
 - Library parts: MAX7219 8 × 8 LED matrix, APA102 RGB LED module and passive buzzer module. Dev boards' GPIO headers have a third signal pin, and a slot check warns when a board's logic level is under what a part is sure to read as high.
 - Generated code drives the TM1637 display, the LED matrix, the RGB LED and the passive buzzer, in each language the board has a toolchain for.
 - Localised pages for addresses that don't exist and for crashes, with a way back.
-- Waitlist: people leave an email address and an optional note, confirm by email, and are told when they are invited. Every email links to deleting their data.
+- Accounts: anyone can sign up with an email link, with no password. Every email to someone with an account links to deleting their data.
+- Projects are saved to the account a couple of seconds after each change, and open again on any device. When two devices have different work, the studio asks which to keep.
 - Accounts without passwords: invited people sign in with an emailed link that works once, for 15 minutes.
-- Back office at `/en/admin` for the one address in `ADMIN_EMAIL`, behind a code from an authenticator app set up by scanning a QR code: search, approve, decline, revoke, delete and export the waitlist, add people by hand, and see who has access and a log of what was done.
+- Back office at `/en/admin` for the one address in `ADMIN_EMAIL`, behind a code from an authenticator app set up by scanning a QR code: search, add, block, delete and export users, and see when each last saved and a log of what was done.
 - Postgres database with SQL migrations (`pnpm --filter @echidna/web db:migrate`), and a `compose.yaml` to run it locally.
 
 ### Changed
 
-- The studio is open only to people who have been invited; everyone else is shown the waitlist.
+- Generated C++ for a Raspberry Pi compiles when the program uses a single GPIO pin.
+- The studio asks people to sign in.
+- The validator's full list of issues opens in a bottom sheet.
 - The home page describes what the studio offers today: ready-made projects, dev boards, sensors, displays, buzzers and circuits. Its part count and sample currents come from the library.
 - The home page's section links moved from the header to a bar below the hero that sticks to the top and marks the section being read. Its type is a step smaller.
 - The studio's AI tab shows only on this machine, the only place its API answers.

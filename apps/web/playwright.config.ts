@@ -30,11 +30,11 @@ export default defineConfig({
       url: `http://localhost:${PORT}/en`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
-      // The studio's own tests need no invitation.
+      // The studio's own tests need no account.
       env: { STUDIO_ACCESS: "open" },
     },
     {
-      // The same build with the waitlist in force, on a database of its own.
+      // The same build with signing in required, on a database of its own.
       command: `node scripts/migrate.mjs --create && pnpm start --port ${GATED.port}`,
       url: `${GATED.env.APP_URL}/en`,
       reuseExistingServer: !process.env.CI,

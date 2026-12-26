@@ -3,6 +3,14 @@ import type { ComponentSpec, HostSlot } from "@echidna/core";
 import { deriveNets, type ProjectData } from "@/lib/project/model";
 import { drivenPins, isDriven } from "./drivers";
 
+/** The part parameter an alarm is kept in: minutes after midnight. */
+export const ALARM_PARAM = "alarmTime";
+
+/** The buzzers a program sounds through a pin, so can hold back until an alarm. */
+const ALARM_PARTS = new Set(["buzzer-module-active", "buzzer-module-passive"]);
+
+const MINUTES_IN_DAY = 24 * 60;
+
 /** The kinds of dev board code is written for, each with its own toolchains. */
 export type BoardFamily = "esp32" | "arduino" | "raspberryPi";
 
@@ -29,12 +37,12 @@ export type Peripheral =
   | { type: "max7219"; id: string; name: string; din: Pin; cs: Pin; clk: Pin }
   /** An APA102 RGB LED, cycling through its colours. */
   | { type: "apa102"; id: string; name: string; data: Pin; clock: Pin }
-  /** A passive buzzer, which needs a square wave rather than a level. */
-  | { type: "tone"; id: string; name: string; pin: Pin }
+  /** A passive buzzer, which needs a square wave rather than a level. With an `alarm`, it sounds only for that minute. */
+  | { type: "tone"; id: string; name: string; pin: Pin; alarm?: number }
   /** An I²C part with no driver here: the code scans the bus for it. */
   | { type: "i2c"; id: string; name: string }
-  /** A GPIO pin driving parts wired to it, such as an LED through its resistor. */
-  | { type: "output"; id: string; name: string; pin: Pin; parts: string[] }
+  /** A GPIO pin driving parts wired to it, such as an LED through its resistor, or a buzzer with an `alarm`. */
+  | { type: "output"; id: string; name: string; pin: Pin; parts: string[]; alarm?: number }
   /** A GPIO pin reading parts wired to it, such as a switch or a PIR sensor's output. */
   | { type: "input"; id: string; name: string; pin: Pin; parts: string[] };
 
@@ -77,6 +85,40 @@ export const pinFromLabel = (label: string): Pin | undefined => {
 /** The BME280's address with its SDO pin to ground, as on most breakout boards. */
 const BME280_ADDRESS = 0x76;
 
+/**
+ * Whether a part can be given an alarm: a buzzer module plugged into a Raspberry Pi, the only board here that knows
+ * the time of day.
+ * @param project - The open project.
+ * @param id - The part's designator.
+ */
+export const canHaveAlarm = (
+  { components, slots }: Pick<ProjectData, "components" | "slots">,
+  id: string,
+): boolean => {
+  const specOf = (at: string | undefined) => components.find((c) => c.id === at)?.specId ?? "";
+  return ALARM_PARTS.has(specOf(id)) && FAMILIES[specOf(slots[id]?.hostId)] === "raspberryPi";
+};
+
+/**
+ * When a buzzer's alarm goes off.
+ * @param project - The open project.
+ * @param id - The buzzer's designator.
+ * @returns Minutes after midnight, or `undefined` when it has no alarm.
+ */
+export const alarmOf = (
+  project: Pick<ProjectData, "components" | "slots">,
+  id: string,
+): number | undefined => {
+  const minutes = project.components.find((c) => c.id === id)?.paramOverrides?.[ALARM_PARAM];
+  return minutes !== undefined &&
+    Number.isInteger(minutes) &&
+    minutes >= 0 &&
+    minutes < MINUTES_IN_DAY &&
+    canHaveAlarm(project, id)
+    ? minutes
+    : undefined;
+};
+
 /** Part kinds and models that are read by a pin rather than driven by it. */
 const INPUT_KINDS = new Set(["switch"]);
 const INPUT_MODELS = new Set(["pirSensor"]);
@@ -114,6 +156,8 @@ export const firmwareTarget = (
     plugged.add(partId);
     const signal = (name: string) => pinOf(slot.signals?.[name]);
     const name = part.name;
+    const minutes = alarmOf(project, partId);
+    const alarm = minutes === undefined ? {} : { alarm: minutes };
     const io1 = signal("IO1");
     const io2 = signal("IO2");
     /** The board pin wired to one of the part's own pins, by the signal they share. */
@@ -130,7 +174,7 @@ export const firmwareTarget = (
     } else if (part.id === "rgb-led-apa102" && data && clock) {
       peripherals.push({ type: "apa102", id: partId, name, data, clock });
     } else if (part.id === "buzzer-module-passive" && io1) {
-      peripherals.push({ type: "tone", id: partId, name, pin: io1 });
+      peripherals.push({ type: "tone", id: partId, name, pin: io1, ...alarm });
     } else if (part.id === "bme280") {
       usesI2c = true;
       peripherals.push({ type: "bme280", id: partId, name, address: BME280_ADDRESS });
@@ -139,7 +183,7 @@ export const firmwareTarget = (
     } else if (part.id === "hc-sr04" && io1 && io2) {
       peripherals.push({ type: "hcsr04", id: partId, name, trig: io1, echo: io2 });
     } else if (part.id === "buzzer-module-active" && io1) {
-      peripherals.push({ type: "output", id: partId, name, pin: io1, parts: [partId] });
+      peripherals.push({ type: "output", id: partId, name, pin: io1, parts: [partId], ...alarm });
     } else if (part.interfaces.some((i) => i.protocol === "i2c")) {
       usesI2c = true;
       peripherals.push({ type: "i2c", id: partId, name });

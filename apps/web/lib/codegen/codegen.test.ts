@@ -3,7 +3,7 @@ import { partsById } from "@echidna/library";
 
 import { CODE_LANGUAGES, firmwareTarget, generateCode } from ".";
 import { useProjectStore } from "@/stores/project";
-import { pinFromLabel } from "./model";
+import { alarmOf, pinFromLabel } from "./model";
 
 // The store persists to localStorage, which it looks up as it is created; Node has none to offer.
 vi.hoisted(() => {
@@ -187,5 +187,55 @@ describe("parts driven pin by pin", () => {
         clk: expect.objectContaining({ gpio: 25 }),
       }),
     ]);
+  });
+});
+
+describe("a single GPIO line", () => {
+  it("names its type in C++, where a one-item list would be ambiguous", () => {
+    store().clear();
+    build("raspberry-pi-5", { gpio: "buzzer-module-active" });
+    expect(generateCode(store(), partsById, "cpp")?.code).toContain(
+      ".add_line_settings(gpiod::line::offsets{S1_PIN},",
+    );
+  });
+});
+
+describe("alarms", () => {
+  beforeEach(() => store().clear());
+
+  const calls = {
+    c: "alarm_now(7, 5)",
+    cpp: "alarm_now(7, 5)",
+    go: "alarmNow(7, 5)",
+    rust: "alarm_now(7, 5)",
+    java: "alarmNow(7, 5)",
+  };
+
+  describe.each(["buzzer-module-active", "buzzer-module-passive"])("%s", (specId) => {
+    it.each(CODE_LANGUAGES)("waits for its alarm on a Raspberry Pi in %s", (language) => {
+      const { gpio: id = "" } = build("raspberry-pi-5", { gpio: specId });
+      expect(generateCode(store(), partsById, language)?.code).not.toMatch(/alarm_?now/i);
+      store().setParam(id, "alarmTime", 7 * 60 + 5);
+      const code = generateCode(store(), partsById, language)?.code ?? "";
+      expect(code).toContain(calls[language]);
+      expect(code).toContain("for a minute from 07:05 each day");
+    });
+  });
+
+  it("ignores an alarm on a board with no clock, and times that aren't in the day", () => {
+    const { gpio: id = "" } = build("esp32-devkitc", { gpio: "buzzer-module-active" });
+    store().setParam(id, "alarmTime", 420);
+    expect(alarmOf(store(), id)).toBeUndefined();
+    store().clear();
+    const { gpio: other = "" } = build("raspberry-pi-4", { gpio: "buzzer-module-active" });
+    for (const [set, read] of [
+      [420, 420],
+      [1440, undefined],
+      [-1, undefined],
+      [1.5, undefined],
+    ]) {
+      store().setParam(other, "alarmTime", set);
+      expect(alarmOf(store(), other)).toBe(read);
+    }
   });
 });

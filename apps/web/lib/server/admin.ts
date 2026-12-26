@@ -3,7 +3,7 @@ import "server-only";
 import { matchTotp, newTotpKey } from "./totp";
 import { type Viewer, viewer } from "./auth";
 import { decrypt, encrypt } from "./crypto";
-import { log } from "@/lib/waitlist/store";
+import { log } from "@/lib/members/store";
 import { allow } from "./rateLimit";
 import { authSecret } from "./env";
 import { db } from "./db";

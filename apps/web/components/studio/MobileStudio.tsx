@@ -6,12 +6,11 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { ValidatorDrawer } from "./validator/ValidatorDrawer";
 import { CodeOutputPanel } from "./CodeOutputPanel";
 import { InspectorPanel } from "./InspectorPanel";
 import { LibrarySidebar } from "./LibrarySidebar";
 import { SchematicPanel } from "./SchematicPanel";
-import { Viewport } from "./Viewport";
+import { ViewportPane } from "./ViewportPane";
 import { TopBar } from "./TopBar";
 import { cn } from "@/lib/utils";
 
@@ -34,9 +33,8 @@ export const MobileStudio = ({ signedIn }: { signedIn?: boolean | undefined }) =
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopBar signedIn={signedIn} />
       <div className="min-h-0 flex-1">
-        <Viewport />
+        <ViewportPane />
       </div>
-      <ValidatorDrawer />
 
       <nav
         aria-label={t("panels")}

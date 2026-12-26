@@ -19,6 +19,27 @@ export type ProjectFile = {
 };
 
 /**
+ * The project in the saved format, without anything else the store holds.
+ * @param project - Project data.
+ * @returns The file's contents, before it is written as text.
+ */
+export const projectFile = (project: ProjectData): Omit<ProjectFile, "$schema"> => ({
+  format: PROJECT_FORMAT,
+  version: PROJECT_FILE_VERSION,
+  project: {
+    name: project.name,
+    foundation: project.foundation,
+    components: project.components,
+    wires: project.wires,
+    schematic: project.schematic,
+    board: project.board,
+    boardSize: project.boardSize,
+    ambientTemperature: project.ambientTemperature,
+    slots: project.slots,
+  },
+});
+
+/**
  * The project as a file to save or share, pointing at the JSON Schema that describes it.
  * @param project - Project data, without the store's actions.
  * @param origin - The site's origin, such as `https://echidna.app`, for the schema's URL.
@@ -27,19 +48,7 @@ export type ProjectFile = {
 export const projectJson = (project: ProjectData, origin: string): string => {
   const file: ProjectFile = {
     $schema: `${origin}${PROJECT_SCHEMA_PATH}`,
-    format: PROJECT_FORMAT,
-    version: PROJECT_FILE_VERSION,
-    project: {
-      name: project.name,
-      foundation: project.foundation,
-      components: project.components,
-      wires: project.wires,
-      schematic: project.schematic,
-      board: project.board,
-      boardSize: project.boardSize,
-      ambientTemperature: project.ambientTemperature,
-      slots: project.slots,
-    },
+    ...projectFile(project),
   };
   return `${JSON.stringify(file, null, 2)}\n`;
 };

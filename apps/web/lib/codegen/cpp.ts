@@ -10,6 +10,7 @@ import {
 } from "./common";
 import { type FirmwareTarget, ident, type Peripheral, type Pin } from "./model";
 import { cDriverCalls, cDrivers, drivenPins, isDriven } from "./drivers";
+import { ALARM_FUNCTIONS, alarmCall, hasAlarm } from "./alarm";
 import { piConfigLines, piGpioChip } from "./linux";
 
 /** How Arduino code names a pin: the number, or the analogue constant such as `A4`. */
@@ -282,6 +283,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
       "",
       ...drivers,
     );
+  if (hasAlarm(t)) helpers.push(...(helpers.length ? [""] : []), ...ALARM_FUNCTIONS.cpp);
   const calls = cDriverCalls(t, drivenPin);
 
   const setup: string[] = [];
@@ -295,11 +297,11 @@ const raspberryPi = (t: FirmwareTarget): string => {
     );
     if (outputs.length)
       setup.push(
-        `    .add_line_settings({${outputs.map((o) => `${o.name}_PIN`).join(", ")}}, gpiod::line_settings().set_direction(direction::OUTPUT))`,
+        `    .add_line_settings(gpiod::line::offsets{${outputs.map((o) => `${o.name}_PIN`).join(", ")}}, gpiod::line_settings().set_direction(direction::OUTPUT))`,
       );
     if (inputs.length)
       setup.push(
-        `    .add_line_settings({${inputs.map((o) => `${o.name}_PIN`).join(", ")}}, gpiod::line_settings().set_direction(direction::INPUT))`,
+        `    .add_line_settings(gpiod::line::offsets{${inputs.map((o) => `${o.name}_PIN`).join(", ")}}, gpiod::line_settings().set_direction(direction::INPUT))`,
       );
     setup.push("    .do_request();");
     if (drivers.length) setup.push("lines = &request;", ...calls.setup);
@@ -343,7 +345,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
       case "output":
         loop.push(
-          `request.set_value(${id}_PIN, on ? gpiod::line::value::ACTIVE : gpiod::line::value::INACTIVE);`,
+          `request.set_value(${id}_PIN, ${["on", alarmCall(p)].filter(Boolean).join(" && ")} ? gpiod::line::value::ACTIVE : gpiod::line::value::INACTIVE);`,
         );
         break;
       case "input":
@@ -370,7 +372,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
     ),
     "",
     "#include <chrono>",
-    ...(drivers.length ? ["#include <cstdint>", "#include <ctime>"] : []),
+    ...(drivers.length ? ["#include <cstdint>"] : []),
+    ...(drivers.length || hasAlarm(t) ? ["#include <ctime>"] : []),
     "#include <filesystem>",
     "#include <fstream>",
     "#include <iomanip>",

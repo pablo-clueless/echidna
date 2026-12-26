@@ -1,4 +1,5 @@
 import type { FirmwareTarget, Peripheral } from "./model";
+import { alarmTime, clockTime } from "./alarm";
 
 /** Languages code can be written in. */
 export const CODE_LANGUAGES = ["c", "cpp", "go", "rust", "java"] as const;
@@ -19,6 +20,12 @@ export const SPEED_OF_SOUND = 343;
 /** The I²C address as code writes it, such as `0x76`. */
 export const hex = (n: number) => `0x${n.toString(16).padStart(2, "0")}`;
 
+/** What an alarm adds to a peripheral's line. */
+const alarmNote = (p: Peripheral) => {
+  const minutes = alarmTime(p);
+  return minutes === undefined ? "" : `, for a minute from ${clockTime(minutes)} each day`;
+};
+
 const describe = (p: Peripheral, target: FirmwareTarget): string => {
   switch (p.type) {
     case "bme280":
@@ -34,11 +41,11 @@ const describe = (p: Peripheral, target: FirmwareTarget): string => {
     case "apa102":
       return `${p.id} ${p.name}: DI ${p.data.label}, CI ${p.clock.label}, turning red, green and blue`;
     case "tone":
-      return `${p.id} ${p.name}: I/O ${p.pin.label}, beeping each time round the loop`;
+      return `${p.id} ${p.name}: I/O ${p.pin.label}, beeping each time round the loop${alarmNote(p)}`;
     case "i2c":
       return `${p.id} ${p.name}: on the I2C bus, with no driver here; add one for its address`;
     case "output":
-      return `${p.pin.label}: output, driving ${p.name}`;
+      return `${p.pin.label}: output, driving ${p.name}${alarmNote(p)}`;
     case "input":
       return `${p.pin.label}: input, reading ${p.name}`;
   }
