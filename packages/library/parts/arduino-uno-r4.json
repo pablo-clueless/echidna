@@ -32,6 +32,10 @@
     {
       "id": "d3",
       "name": "D3"
+    },
+    {
+      "id": "d4",
+      "name": "D4"
     }
   ],
   "params": {},
@@ -112,7 +116,8 @@
         "railIds": ["5v", "3v3"],
         "signals": {
           "IO1": "d2",
-          "IO2": "d3"
+          "IO2": "d3",
+          "IO3": "d4"
         },
         "logicHigh": {
           "value": 5,

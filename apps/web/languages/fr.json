@@ -1,9 +1,11 @@
 {
   "Metadata": {
-    "description": "Composez des circuits imprimés et des appareils en 3D, simulez-les et voyez instantanément si chaque composant fonctionnera.",
+    "description": "Composez des circuits imprimés en 3D, simulez-les et voyez instantanément si chaque composant fonctionnera.",
     "imageAlt": "La page d’accueil d’Echidna : « Sachez que ça marche avant de le construire. » à côté d’une carte de développement en 3D dont toutes les vérifications sont réussies."
   },
   "Home": {
+    "joinWaitlist": "Rejoindre la liste d’attente",
+    "signIn": "Se connecter",
     "footer": "Echidna est en début de développement.",
     "hero": {
       "eyebrow": "Un studio 3D pour circuits imprimés et appareils",
@@ -48,50 +50,49 @@
         "body": "La chaleur dégagée respecte le budget thermique de l’emplacement et son refroidissement."
       }
     },
-    "devices": {
-      "heading": "Six types d’appareils, un seul ensemble de règles",
-      "lead": "Recréez un appareil réel à partir d’un préréglage ou partez d’une carte vierge. Chaque type a son propre catalogue de composants interchangeables.",
-      "smartphone": {
-        "name": "Smartphones",
-        "examples": "Préréglages iPhone et Galaxy"
+    "build": {
+      "heading": "D’une simple LED à un projet Raspberry Pi",
+      "lead": "Chargez un projet prêt à l’emploi ou partez d’une carte vierge, puis ajoutez et échangez des composants au fur et à mesure.",
+      "projects": {
+        "name": "Projets prêts à l’emploi",
+        "examples": "Réveil, détecteur d’ombre et station météo"
       },
-      "desktop": {
-        "name": "PC de bureau",
-        "examples": "Configurations économique, gaming et station de travail"
-      },
-      "laptop": {
-        "name": "Ordinateurs portables",
-        "examples": "Préréglages ultraportable et gaming"
-      },
-      "drone": {
-        "name": "Drones",
-        "examples": "Série DJI Mini et FPV 5 pouces"
-      },
-      "iot": {
+      "boards": {
         "name": "Cartes de développement",
         "examples": "Raspberry Pi, ESP32 et Arduino"
       },
-      "wearable": {
-        "name": "Objets connectés portables",
-        "examples": "Montre connectée et bracelet d’activité"
+      "sensors": {
+        "name": "Capteurs",
+        "examples": "Température, lumière, mouvement et distance"
+      },
+      "displays": {
+        "name": "Écrans et lumières",
+        "examples": "OLED, LCD, chiffres d’horloge et matrice LED"
+      },
+      "buzzers": {
+        "name": "Buzzers",
+        "examples": "Actifs et passifs, et vous pouvez les entendre"
+      },
+      "circuits": {
+        "name": "Circuits",
+        "examples": "LED, résistances, transistors et interrupteurs"
       }
     },
     "provenance": {
       "heading": "Chaque valeur indique sa provenance",
-      "lead": "Les valeurs sont étiquetées fiche technique, démontage ou estimation, pour savoir à quel point se fier à un verdict. Quand un échec ne repose que sur des estimations, Echidna parle d’échec probable plutôt que certain.",
+      "lead": "Les valeurs sont étiquetées fiche technique ou estimation, pour savoir à quel point se fier à un verdict. Quand un échec ne repose que sur des estimations, Echidna parle d’échec probable plutôt que certain.",
       "datasheet": "Fiche technique",
-      "teardown": "Démontage",
       "estimated": "Estimation",
       "rows": {
-        "battery": "Énergie de la batterie",
-        "display": "Courant de l’écran",
-        "soc": "Puissance crête du processeur"
+        "display": "Courant de l’écran OLED",
+        "sensor": "Courant du capteur météo",
+        "buzzer": "Courant du buzzer"
       }
     },
     "cta": {
       "heading": "Commencez avec une carte vierge",
-      "body": "Le studio arrive bientôt. Vous choisirez un composant dans la bibliothèque et verrez son verdict dès que vous le placerez.",
-      "eyebrow": "Bientôt disponible"
+      "body": "Rejoignez la liste d’attente et, une fois invité, choisissez un composant dans la bibliothèque et voyez son verdict dès que vous le placez.",
+      "eyebrow": "Commencer"
     },
     "assembly": {
       "label": "Carte de développement avec tous ses composants en place ; le bouton d’alimentation allume chaque composant à mesure que le courant l’atteint",
@@ -119,15 +120,16 @@
       "lead": "Chaque échange est vérifié dès que vous le faites. Essayez ici avec le circuit le plus simple qui soit."
     },
     "sections": {
+      "label": "Sur cette page",
       "swap": "Essayer",
       "checks": "Verdicts",
-      "devices": "Appareils",
+      "build": "Construire",
       "provenance": "Données"
     },
     "stats": {
-      "devices": {
-        "label": "Types d’appareils",
-        "body": "Téléphones, PC, portables, drones, cartes de développement et objets connectés à porter."
+      "parts": {
+        "label": "Composants disponibles",
+        "body": "Cartes de développement, capteurs, écrans, buzzers et les composants courants qui les entourent."
       },
       "checks": {
         "label": "Contrôles par composant",
@@ -135,7 +137,7 @@
       },
       "sources": {
         "label": "Sources de données",
-        "body": "Chaque valeur est marquée fiche technique, démontage ou estimation."
+        "body": "Chaque valeur est marquée fiche technique ou estimation."
       },
       "languages": {
         "label": "Langues",
@@ -145,8 +147,78 @@
     "languages": {
       "heading": "Parle votre langue",
       "lead": "Chaque libellé, verdict et explication, en sept langues."
+    }
+  },
+  "Errors": {
+    "notFound": {
+      "title": "Page introuvable",
+      "body": "Il n’y a rien à cette adresse. Le lien est peut-être ancien ou mal saisi.",
+      "home": "Aller à la page d’accueil"
     },
-    "comingSoon": "Bientôt disponible"
+    "crashed": {
+      "title": "Un problème est survenu",
+      "body": "La page a rencontré une erreur inattendue. Votre projet est enregistré dans ce navigateur. Réessayez, ou rechargez la page si le problème persiste.",
+      "retry": "Réessayer"
+    }
+  },
+  "Forms": {
+    "email": "Saisissez une adresse e-mail valide.",
+    "limited": "Trop de tentatives. Patientez un moment, puis réessayez.",
+    "failed": "Un problème est survenu. Réessayez."
+  },
+  "Waitlist": {
+    "title": "Rejoindre la liste d’attente",
+    "body": "Echidna est pour l’instant accessible sur invitation. Laissez votre adresse e-mail et nous vous écrirons quand ce sera votre tour.",
+    "email": "E-mail",
+    "note": "Qu’aimeriez-vous construire ? (facultatif)",
+    "submit": "Rejoindre la liste",
+    "sentTitle": "Consultez votre boîte de réception",
+    "sentBody": "Si cette adresse n’est pas encore sur la liste, nous lui avons envoyé un lien de confirmation. Le lien est valable 48 heures.",
+    "privacy": "Nous utilisons votre adresse uniquement pour la liste d’attente, votre invitation et la connexion. Chaque e-mail contient un lien pour supprimer vos données.",
+    "invited": "Déjà invité ?",
+    "confirm": {
+      "title": "Confirmez votre e-mail",
+      "body": "Appuyez sur le bouton pour prendre votre place sur la liste d’attente.",
+      "button": "Confirmer mon e-mail",
+      "done": "Vous êtes sur la liste. Nous vous écrirons quand ce sera votre tour.",
+      "invalid": "Ce lien a expiré ou a déjà été utilisé. Si vous n’avez pas encore confirmé, inscrivez-vous à nouveau pour en recevoir un autre."
+    },
+    "leave": {
+      "title": "Supprimer mes données",
+      "body": "Votre adresse e-mail, votre place sur la liste et votre compte Echidna seront supprimés. Cette action est irréversible.",
+      "button": "Supprimer mes données",
+      "done": "Vos données ont été supprimées.",
+      "invalid": "Ce lien n’est pas valide."
+    }
+  },
+  "SignIn": {
+    "title": "Se connecter",
+    "body": "Nous vous enverrons un lien par e-mail. Aucun mot de passe à retenir.",
+    "submit": "M’envoyer un lien",
+    "sentTitle": "Consultez votre boîte de réception",
+    "sentBody": "Si cette adresse a été invitée, un lien de connexion est en route. Le lien est valable 15 minutes.",
+    "expired": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un autre.",
+    "confirmTitle": "Se connecter à Echidna",
+    "confirmButton": "Se connecter",
+    "notInvited": "Pas encore invité ?"
+  },
+  "Emails": {
+    "confirm": {
+      "subject": "Confirmez votre place sur la liste d’attente d’Echidna",
+      "body": "Confirmez votre adresse e-mail pour rejoindre la liste d’attente d’Echidna. Le lien est valable 48 heures. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.",
+      "button": "Confirmer mon e-mail"
+    },
+    "invite": {
+      "subject": "Vous êtes invité sur Echidna",
+      "body": "C’est votre tour. Connectez-vous avec cette adresse e-mail pour ouvrir le studio Echidna.",
+      "button": "Se connecter"
+    },
+    "signIn": {
+      "subject": "Votre lien de connexion à Echidna",
+      "body": "Utilisez ce lien pour vous connecter à Echidna. Il fonctionne une seule fois, pendant 15 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail.",
+      "button": "Se connecter"
+    },
+    "leave": "Supprimer mes données"
   },
   "Preferences": {
     "language": "Langue",
@@ -171,7 +243,7 @@
         "passives": "Passifs",
         "semiconductors": "Semi-conducteurs",
         "devBoards": "Cartes de développement",
-        "sensors": "Capteurs",
+        "sensors": "Capteurs et modules",
         "motherboards": "Cartes mères",
         "pcParts": "Composants PC",
         "laptops": "Cartes mères de portable",
@@ -199,7 +271,10 @@
         "orbitRight": "Tourner à droite",
         "tiltUp": "Incliner vers le haut",
         "tiltDown": "Incliner vers le bas",
-        "turnPart": "Tourner le composant sélectionné"
+        "turnPart": "Tourner le composant sélectionné",
+        "sound": "Son du buzzer",
+        "soundOn": "Activer le son du buzzer",
+        "soundOff": "Couper le son du buzzer"
       },
       "overlays": {
         "label": "Superpositions",
@@ -229,6 +304,7 @@
       "partLabel": "{id}, {name}",
       "hint": "Glissez d’une broche à l’autre pour câbler · <key>R</key> pivoter · <key>Suppr</key> supprimer · double-clic pour ajuster",
       "startFromBoard": "Partir de : {board}",
+      "piProjects": "Projets Raspberry Pi",
       "deviceTypes": {
         "desktop": "Ordinateurs de bureau",
         "laptop": "Ordinateurs portables",
@@ -268,6 +344,47 @@
       "parameters": "Paramètres",
       "liveValues": "Valeurs en direct",
       "ratings": "Valeurs nominales",
+      "screen": {
+        "title": "Écran",
+        "off": "L’écran est éteint",
+        "caption": "Un aperçu : l’heure actuelle, et la température ambiante de ce projet lorsqu’un capteur de température est branché sur la même carte. C’est votre programme qui décide de ce que l’écran affiche réellement.",
+        "paused": "Éteint : la simulation est en pause.",
+        "unpowered": "Éteint : non alimenté. Branchez-le sur un connecteur d’une carte.",
+        "low": "Éteint : {voltage} est inférieur aux {min} nécessaires.",
+        "high": "Éteint : {voltage} dépasse sa limite de {max}."
+      },
+      "buzzer": {
+        "title": "Son",
+        "paused": "Muet : la simulation est en pause.",
+        "steady": "Sonne à {frequency} tant qu’il est alimenté.",
+        "beeping": "Bipe à {frequency}, comme le pilote le programme généré.",
+        "unpowered": "Muet : il ne reçoit pas l’alimentation nécessaire.",
+        "mute": "Couper le son",
+        "unmute": "Activer le son"
+      },
+      "laws": {
+        "title": "Lois du circuit",
+        "ohm": {
+          "name": "Loi d’Ohm",
+          "explain": "La tension aux bornes d’une résistance est égale au courant qui la traverse multiplié par sa résistance."
+        },
+        "power": {
+          "name": "Loi de puissance",
+          "explain": "La puissance d’un composant est égale à la tension à ses bornes multipliée par le courant qui le traverse."
+        },
+        "kcl": {
+          "name": "Loi des nœuds de Kirchhoff",
+          "explain": "Le courant qui entre dans un nœud est égal au courant qui en sort.",
+          "into": "Entre depuis {part}",
+          "out": "Sort vers {part}",
+          "idle": "Aucun courant ne traverse ce nœud."
+        },
+        "kvl": {
+          "name": "Loi des mailles de Kirchhoff",
+          "explain": "Le long d’une maille fermée, les hausses et les chutes de tension s’annulent.",
+          "none": "Ce composant ne fait pas encore partie d’une maille fermée."
+        }
+      },
       "pinVoltage": "Tension sur {pin}",
       "current": "Courant",
       "power": "Puissance dissipée",
@@ -339,6 +456,7 @@
         "internal": "Un problème est survenu pendant le calcul. Réessayez la modification."
       }
     },
+    "simulateEmpty": "Rien à simuler pour l’instant. Ajoutez d’abord un composant.",
     "simulateOn": "En direct : chaque modification est calculée et vérifiée. Sélectionnez pour mettre en pause.",
     "simulateOff": "En pause. Sélectionnez pour calculer et vérifier les modifications en direct.",
     "params": {
@@ -547,6 +665,7 @@
         "railCurrent": "Tirerait {actual} au total sur le rail {rail}, qui fournit {limit}.",
         "logicIntoHost": "Ses sorties montent à {actual}, mais les broches de la carte acceptent au plus {limit}.",
         "logicIntoPart": "La carte pilote ses broches à {actual}, mais les broches de ce composant acceptent au plus {limit}.",
+        "logicThreshold": "La carte pilote ses broches à {actual}, juste sous les {limit} que ce composant lit à coup sûr comme un niveau haut. Cela fonctionne souvent ; un convertisseur de niveau le garantit.",
         "thermal": "Dégage {actual}, mais le connecteur autorise {limit}.",
         "psuBudget": "La configuration consomme jusqu’à {actual} ; l’alimentation est prévue pour {limit}.",
         "powerConnectors": "Nécessite {actual} × {connector} ; l’alimentation en a {limit}.",
@@ -692,7 +811,8 @@
         "format": "Ce n’est pas un fichier projet Echidna.",
         "version": "Ce fichier projet vient d’une autre version d’Echidna.",
         "invalid": "Le fichier projet contient une valeur incorrecte à {path}.",
-        "parts": "Le projet utilise des composants absents de cette version d’Echidna : {parts}."
+        "parts": "Le projet utilise des composants absents de cette version d’Echidna : {parts}.",
+        "devices": "Ce projet est un montage d’appareil, pas encore disponible."
       }
     },
     "output": {
@@ -796,7 +916,8 @@
       "title": "Barre latérale",
       "library": "Composants",
       "assistant": "Assistant IA"
-    }
+    },
+    "signOut": "Se déconnecter"
   },
   "Parts": {
     "dc-supply": {
@@ -892,6 +1013,42 @@
     "ds18b20": {
       "name": "Capteur de température DS18B20",
       "summary": "Température en 1-Wire"
+    },
+    "led-display-tm1637": {
+      "name": "Afficheur LED TM1637 à 4 chiffres",
+      "summary": "Quatre chiffres à 7 segments avec deux-points d’horloge"
+    },
+    "lcd-1602-i2c": {
+      "name": "Écran LCD1602, 3,3 V / 5 V",
+      "summary": "16 × 2 caractères en I²C ; fonctionne en 3,3 V"
+    },
+    "lcd-1602-pcf8574": {
+      "name": "LCD1602 avec adaptateur PCF8574",
+      "summary": "16 × 2 caractères en I²C ; 5 V uniquement"
+    },
+    "led-matrix-max7219": {
+      "name": "Matrice LED 8 × 8 MAX7219",
+      "summary": "8 × 8 points rouges ; 5 V, trois broches de signal"
+    },
+    "rgb-led-apa102": {
+      "name": "Module LED RVB APA102",
+      "summary": "Une LED de toutes les couleurs ; 5 V, deux broches de signal"
+    },
+    "buzzer-module-passive": {
+      "name": "Module buzzer passif",
+      "summary": "Joue les sons que génère votre programme ; 3,3 V ou 5 V"
+    },
+    "oled-ssd1306": {
+      "name": "Écran OLED SSD1306",
+      "summary": "Écran de 128 × 64 pixels en I²C"
+    },
+    "buzzer-module-active": {
+      "name": "Module buzzer actif",
+      "summary": "Sonne quand sa broche est activée ; 3,3 V ou 5 V"
+    },
+    "light-sensor-ldr": {
+      "name": "Module capteur de lumière (LDR)",
+      "summary": "Distingue la lumière de l’ombre sur une broche"
     },
     "b650-atx": {
       "name": "Carte mère ATX B650 (AM5)",
@@ -1652,6 +1809,18 @@
     }
   },
   "Builds": {
+    "pi-alarm-clock": {
+      "name": "Réveil à affichage numérique"
+    },
+    "pi-shadow-detector": {
+      "name": "Détecteur d’ombre"
+    },
+    "pi-weather-station": {
+      "name": "Station météo"
+    },
+    "pi-thermometer": {
+      "name": "Thermomètre d’intérieur"
+    },
     "desktop-budget": {
       "name": "PC de bureau économique"
     },

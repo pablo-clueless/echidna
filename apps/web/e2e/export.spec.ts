@@ -86,6 +86,8 @@ for (const { locale, messages } of locales) {
     });
 
     test("a desktop build exports its bill of materials", async ({ page }) => {
+      // Device building is off unless the app was built with NEXT_PUBLIC_DEVICE_BUILDING=1.
+      test.skip(process.env.NEXT_PUBLIC_DEVICE_BUILDING !== "1", "device building is off");
       await page
         .getByRole("button", {
           name: fill(s.schematic.startFromBoard, { board: messages.Builds["desktop-gaming"].name }),

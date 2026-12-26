@@ -398,6 +398,9 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "minHigh": {
+          "$ref": "#/$defs/specValue"
         }
       }
     },

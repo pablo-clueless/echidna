@@ -1,6 +1,7 @@
 import type { ComponentSpec, HostSlot } from "@echidna/core";
 
 import { deriveNets, type ProjectData } from "@/lib/project/model";
+import { drivenPins, isDriven } from "./drivers";
 
 /** The kinds of dev board code is written for, each with its own toolchains. */
 export type BoardFamily = "esp32" | "arduino" | "raspberryPi";
@@ -22,6 +23,14 @@ export type Peripheral =
   | { type: "bme280"; id: string; name: string; address: number }
   | { type: "ds18b20"; id: string; name: string; data: Pin }
   | { type: "hcsr04"; id: string; name: string; trig: Pin; echo: Pin }
+  /** Four 7-segment digits on a TM1637, showing the time. */
+  | { type: "tm1637"; id: string; name: string; clk: Pin; dio: Pin }
+  /** An 8 × 8 LED matrix on a MAX7219, showing the time two digits at a time. */
+  | { type: "max7219"; id: string; name: string; din: Pin; cs: Pin; clk: Pin }
+  /** An APA102 RGB LED, cycling through its colours. */
+  | { type: "apa102"; id: string; name: string; data: Pin; clock: Pin }
+  /** A passive buzzer, which needs a square wave rather than a level. */
+  | { type: "tone"; id: string; name: string; pin: Pin }
   /** An I²C part with no driver here: the code scans the bus for it. */
   | { type: "i2c"; id: string; name: string }
   /** A GPIO pin driving parts wired to it, such as an LED through its resistor. */
@@ -107,13 +116,30 @@ export const firmwareTarget = (
     const name = part.name;
     const io1 = signal("IO1");
     const io2 = signal("IO2");
-    if (part.id === "bme280") {
+    /** The board pin wired to one of the part's own pins, by the signal they share. */
+    const wired = (pinId: string) =>
+      signal(
+        Object.entries(part.supply?.signals ?? {}).find(([, pin]) => pin === pinId)?.[0] ?? "",
+      );
+    const [clk, dio, din, cs] = [wired("clk"), wired("dio"), wired("din"), wired("cs")];
+    const [data, clock] = [wired("di"), wired("ci")];
+    if (part.id === "led-display-tm1637" && clk && dio) {
+      peripherals.push({ type: "tm1637", id: partId, name, clk, dio });
+    } else if (part.id === "led-matrix-max7219" && din && cs && clk) {
+      peripherals.push({ type: "max7219", id: partId, name, din, cs, clk });
+    } else if (part.id === "rgb-led-apa102" && data && clock) {
+      peripherals.push({ type: "apa102", id: partId, name, data, clock });
+    } else if (part.id === "buzzer-module-passive" && io1) {
+      peripherals.push({ type: "tone", id: partId, name, pin: io1 });
+    } else if (part.id === "bme280") {
       usesI2c = true;
       peripherals.push({ type: "bme280", id: partId, name, address: BME280_ADDRESS });
     } else if (part.id === "ds18b20" && io1) {
       peripherals.push({ type: "ds18b20", id: partId, name, data: io1 });
     } else if (part.id === "hc-sr04" && io1 && io2) {
       peripherals.push({ type: "hcsr04", id: partId, name, trig: io1, echo: io2 });
+    } else if (part.id === "buzzer-module-active" && io1) {
+      peripherals.push({ type: "output", id: partId, name, pin: io1, parts: [partId] });
     } else if (part.interfaces.some((i) => i.protocol === "i2c")) {
       usesI2c = true;
       peripherals.push({ type: "i2c", id: partId, name });
@@ -137,7 +163,9 @@ export const firmwareTarget = (
           ? [p.trig.gpio, p.echo.gpio]
           : p.type === "input" || p.type === "output"
             ? [p.pin.gpio]
-            : [],
+            : isDriven(p)
+              ? drivenPins(p).map((d) => d.pin.gpio)
+              : [],
     ),
   );
   for (const pinId of signalPins) {

@@ -13,6 +13,8 @@ import {
   RotateCw,
   Scan,
   SquareDashed,
+  Volume2,
+  VolumeX,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -22,7 +24,9 @@ import { type MaskColour, maskColours, type Overlay, useLayoutStore } from "@/st
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { type CameraCommands, useViewportStore } from "@/stores/viewport";
+import { usePreferencesStore } from "@/stores/preferences";
 import { useProjectStore } from "@/stores/project";
+import { BUZZERS } from "@/lib/simulation/buzzers";
 import { useStudioStore } from "@/stores/studio";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
@@ -93,6 +97,9 @@ export const CameraToolbar = () => {
   const onPcb = useProjectStore((s) => s.foundation === "pcb");
   const selectedPart = useStudioStore((s) => s.selectedComponentId);
   const onBoard = useProjectStore((s) => Boolean(selectedPart && s.board[selectedPart]));
+  const hasBuzzer = useProjectStore((s) => s.components.some((c) => BUZZERS[c.specId]));
+  const sound = usePreferencesStore((s) => s.sound);
+  const setSound = usePreferencesStore((s) => s.setSound);
   const overlays = (Object.keys(overlayIcons) as Overlay[]).filter((o) => onPcb || o !== "current");
 
   return (
@@ -148,6 +155,24 @@ export const CameraToolbar = () => {
           </TooltipContent>
         </Tooltip>
       </div>
+      {hasBuzzer && (
+        <div className="bg-background/85 flex flex-col rounded-lg border p-0.5 shadow-xs backdrop-blur-sm">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("sound")}
+                aria-pressed={sound}
+                onClick={() => setSound(!sound)}
+              >
+                {sound ? <Volume2 /> : <VolumeX />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">{sound ? t("soundOff") : t("soundOn")}</TooltipContent>
+          </Tooltip>
+        </div>
+      )}
       <ToggleGroup
         type="multiple"
         orientation="vertical"

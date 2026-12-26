@@ -17,6 +17,17 @@ Echidna is built for hobbyists, makers and students. It explains itself as you g
 
 Echidna is in early development. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
+## Running it locally
+
+The studio is open only to people invited from the waitlist, so the app needs a database.
+
+1. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in `BETTER_AUTH_SECRET` and `ADMIN_EMAIL`.
+2. Start Postgres with `docker compose up -d --wait`, then create the tables with `pnpm --filter @echidna/web db:migrate`.
+3. Run `pnpm --filter @echidna/web dev`. Without a Brevo key, emails are printed in the terminal.
+4. Sign in at `/en/sign-in` with the admin address, then open `/en/admin`.
+
+To skip signing in, set `STUDIO_ACCESS=open`. Hosted deployments ignore it.
+
 ## Licence
 
 The licence has not been chosen yet. Until one is published, all rights are reserved.

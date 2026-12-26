@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "led-display-tm1637",
+  "name": "TM1637 4-digit 7-segment LED display",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "clk",
+      "name": "CLK"
+    },
+    {
+      "id": "dio",
+      "name": "DIO"
+    },
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "gnd",
+      "name": "GND"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "gpio"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 3.3,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Last Minute Engineers, Interfacing TM1637 4-Digit 7-Segment Display: the module runs from 3.3 V to 5 V and draws about 80 mA with every segment lit at full brightness. The TM1637 chip alone is rated for 4.5 V to 5.5 V"
+    },
+    "maxVoltage": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Last Minute Engineers, Interfacing TM1637 4-Digit 7-Segment Display: the module runs from 3.3 V to 5 V and draws about 80 mA with every segment lit at full brightness. The TM1637 chip alone is rated for 4.5 V to 5.5 V"
+    },
+    "current": {
+      "value": 0.08,
+      "unit": "A",
+      "source": "estimated",
+      "reference": "Last Minute Engineers, Interfacing TM1637 4-Digit 7-Segment Display: the module runs from 3.3 V to 5 V and draws about 80 mA with every segment lit at full brightness. The TM1637 chip alone is rated for 4.5 V to 5.5 V"
+    },
+    "maxInput": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "IO1": "clk",
+      "IO2": "dio"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/led-display-tm1637",
+  "meshUrl": "generic/pin-header"
+}

@@ -8,8 +8,11 @@ export const PREFERENCES_STORAGE_KEY = "echidna-preferences";
 type PreferencesState = {
   theme: ThemePreference;
   learnMode: boolean;
+  /** Whether powered buzzers are heard. */
+  sound: boolean;
   setTheme: (theme: ThemePreference) => void;
   setLearnMode: (learnMode: boolean) => void;
+  setSound: (sound: boolean) => void;
 };
 
 /**
@@ -21,14 +24,16 @@ export const usePreferencesStore = create<PreferencesState>()(
     (set) => ({
       theme: "system",
       learnMode: false,
+      sound: true,
       setTheme: (theme) => set({ theme }),
       setLearnMode: (learnMode) => set({ learnMode }),
+      setSound: (sound) => set({ sound }),
     }),
     {
       name: PREFERENCES_STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ theme, learnMode }) => ({ theme, learnMode }),
+      partialize: ({ theme, learnMode, sound }) => ({ theme, learnMode, sound }),
       skipHydration: true,
     },
   ),

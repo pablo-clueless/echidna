@@ -17,10 +17,12 @@ import djiMini3BatteryPlus from "../parts/dji-mini-3-battery-plus.json";
 import laptopCoolerDualFan from "../parts/laptop-cooler-dual-fan.json";
 import iphone18ProMaxPmic from "../parts/iphone-18-pro-max-pmic.json";
 import djiMini4ProBattery from "../parts/dji-mini-4-pro-battery.json";
+import buzzerModulePassive from "../parts/buzzer-module-passive.json";
 import iphone18ProBattery from "../parts/iphone-18-pro-battery.json";
 import iphone18ProDisplay from "../parts/iphone-18-pro-display.json";
 import djiMini2Propellers from "../parts/dji-mini-2-propellers.json";
 import djiMini3Propellers from "../parts/dji-mini-3-propellers.json";
+import buzzerModuleActive from "../parts/buzzer-module-active.json";
 import coinVibrationMotor from "../parts/coin-vibration-motor.json";
 import wifiBluetoothRadio from "../parts/wifi-bluetooth-radio.json";
 import djiMini3ProGimbal from "../parts/dji-mini-3-pro-gimbal.json";
@@ -53,6 +55,8 @@ import motors22071950kv from "../parts/motors-2207-1950kv.json";
 import motors23062450kv from "../parts/motors-2306-2450kv.json";
 import props5inTriblade from "../parts/props-5in-triblade.json";
 import solarWifiMonitor from "../parts/solar-wifi-monitor.json";
+import ledDisplayTm1637 from "../parts/led-display-tm1637.json";
+import ledMatrixMax7219 from "../parts/led-matrix-max7219.json";
 import iphone18ProPmic from "../parts/iphone-18-pro-pmic.json";
 import snapdragon8Gen1 from "../parts/snapdragon-8-gen-1.json";
 import galaxyQiCoil15w from "../parts/galaxy-qi-coil-15w.json";
@@ -87,6 +91,7 @@ import djiMini3Motors from "../parts/dji-mini-3-motors.json";
 import lipo4s1500120c from "../parts/lipo-4s-1500-120c.json";
 import lipo4s1300120c from "../parts/lipo-4s-1300-120c.json";
 import djiMini2Gimbal from "../parts/dji-mini-2-gimbal.json";
+import lightSensorLdr from "../parts/light-sensor-ldr.json";
 import iphone13Camera from "../parts/iphone-13-camera.json";
 import iphone14Camera from "../parts/iphone-14-camera.json";
 import iphone15Camera from "../parts/iphone-15-camera.json";
@@ -106,6 +111,7 @@ import sodimmDdr416gb from "../parts/sodimm-ddr4-16gb.json";
 import chargerUsbc45w from "../parts/charger-usbc-45w.json";
 import chargerUsbc65w from "../parts/charger-usbc-65w.json";
 import pvArray10x450w from "../parts/pv-array-10x450w.json";
+import lcd1602Pcf8574 from "../parts/lcd-1602-pcf8574.json";
 import ultrabookBoard from "../parts/ultrabook-board.json";
 import djiMini2Frame from "../parts/dji-mini-2-frame.json";
 import iphone13Board from "../parts/iphone-13-board.json";
@@ -143,6 +149,7 @@ import rtx4070Super from "../parts/rtx-4070-super.json";
 import aioCooler360 from "../parts/aio-cooler-360.json";
 import display14Fhd from "../parts/display-14-fhd.json";
 import acLoadsCabin from "../parts/ac-loads-cabin.json";
+import rgbLedApa102 from "../parts/rgb-led-apa102.json";
 import watchBattery from "../parts/watch-battery.json";
 import watchDisplay from "../parts/watch-display.json";
 import esp32Devkitc from "../parts/esp32-devkitc.json";
@@ -153,6 +160,7 @@ import ddr532gbKit from "../parts/ddr5-32gb-kit.json";
 import ddr432gbKit from "../parts/ddr4-32gb-kit.json";
 import fpvFrame5in from "../parts/fpv-frame-5in.json";
 import liion4s4000 from "../parts/liion-4s-4000.json";
+import oledSsd1306 from "../parts/oled-ssd1306.json";
 import qualcommX60 from "../parts/qualcomm-x60.json";
 import qualcommX65 from "../parts/qualcomm-x65.json";
 import qualcommX70 from "../parts/qualcomm-x70.json";
@@ -161,6 +169,7 @@ import qualcommX80 from "../parts/qualcomm-x80.json";
 import bandBattery from "../parts/band-battery.json";
 import bandDisplay from "../parts/band-display.json";
 import nmosIrlz44n from "../parts/nmos-irlz44n.json";
+import lcd1602I2c from "../parts/lcd-1602-i2c.json";
 import ryzen57600 from "../parts/ryzen-5-7600.json";
 import nvmeSsd1tb from "../parts/nvme-ssd-1tb.json";
 import wifi6eCard from "../parts/wifi-6e-card.json";
@@ -417,6 +426,15 @@ export const parts = [
   pvArray2x200w,
   pvArray6x450w,
   solarWifiMonitor,
+  oledSsd1306,
+  ledMatrixMax7219,
+  rgbLedApa102,
+  buzzerModulePassive,
+  ledDisplayTm1637,
+  lcd1602I2c,
+  lcd1602Pcf8574,
+  buzzerModuleActive,
+  lightSensorLdr,
 ] as unknown as ComponentSpec[];
 
 export const partsById: ReadonlyMap<string, ComponentSpec> = new Map(parts.map((p) => [p.id, p]));

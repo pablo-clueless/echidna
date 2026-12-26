@@ -1,0 +1,19 @@
+# The local database. Start it with `docker compose up -d --wait`; production uses hosted Postgres.
+name: echidna
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: echidna
+      POSTGRES_PASSWORD: echidna
+      POSTGRES_DB: echidna
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echidna"]
+      interval: 2s
+      retries: 20
+volumes:
+  db:

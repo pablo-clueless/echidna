@@ -1,9 +1,11 @@
 {
   "Metadata": {
-    "description": "在 3D 中组装电路板和设备，进行仿真，即时了解每个元件能否正常工作。",
+    "description": "在 3D 中组装电路板，进行仿真，即时了解每个元件能否正常工作。",
     "imageAlt": "Echidna 首页：“先确认能用，再动手搭建。”旁边是一块全部检查均已通过的 3D 开发板。"
   },
   "Home": {
+    "joinWaitlist": "加入等候名单",
+    "signIn": "登录",
     "footer": "Echidna 仍处于早期开发阶段。",
     "hero": {
       "eyebrow": "面向电路板和设备的 3D 工作室",
@@ -48,50 +50,49 @@
         "body": "元件的发热量在插槽的散热预算和冷却能力之内。"
       }
     },
-    "devices": {
-      "heading": "六类设备，一套规则",
-      "lead": "从预设复刻真实设备，或从空白电路板开始。每类设备都有自己的可替换元件目录。",
-      "smartphone": {
-        "name": "智能手机",
-        "examples": "iPhone 和 Galaxy 预设"
+    "build": {
+      "heading": "从一颗 LED 到 Raspberry Pi 项目",
+      "lead": "加载现成的项目，或从空白电路板开始，随时添加和更换元件。",
+      "projects": {
+        "name": "现成项目",
+        "examples": "闹钟、阴影检测器和气象站"
       },
-      "desktop": {
-        "name": "台式电脑",
-        "examples": "入门、游戏和工作站配置"
-      },
-      "laptop": {
-        "name": "笔记本电脑",
-        "examples": "超极本和游戏本预设"
-      },
-      "drone": {
-        "name": "无人机",
-        "examples": "DJI Mini 系列和 5 英寸 FPV"
-      },
-      "iot": {
+      "boards": {
         "name": "开发板",
         "examples": "Raspberry Pi、ESP32 和 Arduino"
       },
-      "wearable": {
-        "name": "可穿戴设备",
-        "examples": "智能手表和健身手环"
+      "sensors": {
+        "name": "传感器",
+        "examples": "温度、光线、运动和距离"
+      },
+      "displays": {
+        "name": "显示与灯光",
+        "examples": "OLED、LCD、时钟数码管和 LED 点阵"
+      },
+      "buzzers": {
+        "name": "蜂鸣器",
+        "examples": "有源和无源，还能听到声音"
+      },
+      "circuits": {
+        "name": "电路",
+        "examples": "LED、电阻、晶体管和开关"
       }
     },
     "provenance": {
       "heading": "每个数值都标明来源",
-      "lead": "数值会标注为数据手册、拆解或估算，让你知道判定结果有多可信。如果失败判定只基于估算，Echidna 会说“可能失败”，而不是断定失败。",
+      "lead": "数值会标注为数据手册或估算，让你知道判定结果有多可信。如果失败判定只基于估算，Echidna 会说“可能失败”，而不是断定失败。",
       "datasheet": "数据手册",
-      "teardown": "拆解",
       "estimated": "估算",
       "rows": {
-        "battery": "电池能量",
-        "display": "屏幕电流",
-        "soc": "处理器峰值功率"
+        "display": "OLED 显示屏电流",
+        "sensor": "气象传感器电流",
+        "buzzer": "蜂鸣器电流"
       }
     },
     "cta": {
       "heading": "从空白电路板开始",
-      "body": "工作室即将推出。届时从元件库中选一个元件，放置时即可看到判定结果。",
-      "eyebrow": "即将推出"
+      "body": "加入等候名单。收到邀请后，从元件库中选一个元件，放置时即可看到判定结果。",
+      "eyebrow": "开始搭建"
     },
     "assembly": {
       "label": "所有元件均已就位的开发板；按下电源按钮后，元件会随着电流到达依次点亮",
@@ -119,15 +120,16 @@
       "lead": "每次替换都会立即检查。在这里用最简单的电路试一试。"
     },
     "sections": {
+      "label": "本页内容",
       "swap": "试一试",
       "checks": "判定",
-      "devices": "设备",
+      "build": "搭建",
       "provenance": "数据"
     },
     "stats": {
-      "devices": {
-        "label": "设备类型",
-        "body": "手机、台式机、笔记本、无人机、开发板和可穿戴设备。"
+      "parts": {
+        "label": "可用元件",
+        "body": "开发板、传感器、显示屏、蜂鸣器，以及与之搭配的常用元件。"
       },
       "checks": {
         "label": "每个元件的检查",
@@ -135,7 +137,7 @@
       },
       "sources": {
         "label": "数据来源",
-        "body": "每个数值都标明来自数据手册、拆解还是估算。"
+        "body": "每个数值都标明来自数据手册还是估算。"
       },
       "languages": {
         "label": "语言",
@@ -145,8 +147,78 @@
     "languages": {
       "heading": "说你的语言",
       "lead": "每个标签、判定和解释，都有七种语言。"
+    }
+  },
+  "Errors": {
+    "notFound": {
+      "title": "找不到页面",
+      "body": "此地址没有内容。链接可能已过期或输入有误。",
+      "home": "前往首页"
     },
-    "comingSoon": "即将推出"
+    "crashed": {
+      "title": "出错了",
+      "body": "页面遇到意外错误。你的项目已保存在此浏览器中。请重试；如果问题持续出现，请重新加载页面。",
+      "retry": "重试"
+    }
+  },
+  "Forms": {
+    "email": "请输入有效的邮箱地址。",
+    "limited": "尝试次数过多。请稍后再试。",
+    "failed": "出错了。请重试。"
+  },
+  "Waitlist": {
+    "title": "加入等候名单",
+    "body": "Echidna 目前仅限受邀用户使用。留下你的邮箱，轮到你时我们会写信通知。",
+    "email": "邮箱",
+    "note": "你想搭建什么？（选填）",
+    "submit": "加入名单",
+    "sentTitle": "请查看收件箱",
+    "sentBody": "如果此邮箱尚未在名单中，我们已向它发送了确认链接。链接 48 小时内有效。",
+    "privacy": "你的邮箱仅用于等候名单、邀请和登录。每封邮件都附有删除你的数据的链接。",
+    "invited": "已经收到邀请？",
+    "confirm": {
+      "title": "确认邮箱",
+      "body": "点击按钮，即可进入等候名单。",
+      "button": "确认我的邮箱",
+      "done": "你已进入名单。轮到你时，我们会发邮件通知。",
+      "invalid": "此链接已过期或已使用。如果你尚未确认，请重新加入以获取新链接。"
+    },
+    "leave": {
+      "title": "删除我的数据",
+      "body": "这会从 Echidna 中删除你的邮箱、名单中的位置以及你的账户。此操作无法撤销。",
+      "button": "删除我的数据",
+      "done": "你的数据已删除。",
+      "invalid": "此链接无效。"
+    }
+  },
+  "SignIn": {
+    "title": "登录",
+    "body": "我们会通过邮件发送链接给你，无需密码。",
+    "submit": "发送链接",
+    "sentTitle": "请查看收件箱",
+    "sentBody": "如果此邮箱已受邀，登录链接即将送达。链接 15 分钟内有效。",
+    "expired": "该链接已过期或已使用。请重新获取。",
+    "confirmTitle": "登录 Echidna",
+    "confirmButton": "登录",
+    "notInvited": "还没有收到邀请？"
+  },
+  "Emails": {
+    "confirm": {
+      "subject": "确认加入 Echidna 等候名单",
+      "body": "请确认你的邮箱以加入 Echidna 等候名单。链接 48 小时内有效。如果这不是你本人的操作，请忽略此邮件。",
+      "button": "确认我的邮箱"
+    },
+    "invite": {
+      "subject": "你已受邀使用 Echidna",
+      "body": "轮到你了。使用此邮箱登录，即可打开 Echidna 工作室。",
+      "button": "登录"
+    },
+    "signIn": {
+      "subject": "你的 Echidna 登录链接",
+      "body": "使用此链接登录 Echidna。链接仅可使用一次，15 分钟内有效。如果这不是你本人的操作，请忽略此邮件。",
+      "button": "登录"
+    },
+    "leave": "删除我的数据"
   },
   "Preferences": {
     "language": "语言",
@@ -171,7 +243,7 @@
         "passives": "无源元件",
         "semiconductors": "半导体",
         "devBoards": "开发板",
-        "sensors": "传感器",
+        "sensors": "传感器与模块",
         "motherboards": "主板",
         "pcParts": "电脑配件",
         "laptops": "笔记本主板",
@@ -199,7 +271,10 @@
         "orbitRight": "向右环绕",
         "tiltUp": "向上倾斜",
         "tiltDown": "向下倾斜",
-        "turnPart": "旋转所选元件"
+        "turnPart": "旋转所选元件",
+        "sound": "蜂鸣器声音",
+        "soundOn": "打开蜂鸣器声音",
+        "soundOff": "关闭蜂鸣器声音"
       },
       "overlays": {
         "label": "叠加显示",
@@ -229,6 +304,7 @@
       "partLabel": "{id}，{name}",
       "hint": "从一个引脚拖到另一个引脚以连线 · <key>R</key> 旋转 · <key>Del</key> 删除 · 双击适应视图",
       "startFromBoard": "从 {board} 开始",
+      "piProjects": "Raspberry Pi 项目",
       "deviceTypes": {
         "desktop": "台式机",
         "laptop": "笔记本电脑",
@@ -290,6 +366,47 @@
       "parameters": "参数",
       "liveValues": "实时数值",
       "ratings": "额定值",
+      "screen": {
+        "title": "屏幕",
+        "off": "屏幕已熄灭",
+        "caption": "预览：当前时间；若同一块板上插有温度传感器，还会显示本项目的环境温度。屏幕实际显示的内容由你的程序决定。",
+        "paused": "熄灭：仿真已暂停。",
+        "unpowered": "熄灭：未供电。请将它插到板子的排针上。",
+        "low": "熄灭：{voltage} 低于所需的 {min}。",
+        "high": "熄灭：{voltage} 超过其 {max} 上限。"
+      },
+      "buzzer": {
+        "title": "声音",
+        "paused": "静音：仿真已暂停。",
+        "steady": "通电期间以 {frequency} 持续发声。",
+        "beeping": "按生成程序的控制，以 {frequency} 间歇鸣响。",
+        "unpowered": "静音：未获得所需的供电。",
+        "mute": "静音",
+        "unmute": "取消静音"
+      },
+      "laws": {
+        "title": "电路定律",
+        "ohm": {
+          "name": "欧姆定律",
+          "explain": "电阻两端的电压等于流过它的电流乘以其阻值。"
+        },
+        "power": {
+          "name": "功率定律",
+          "explain": "元件的功率等于其两端电压乘以流过它的电流。"
+        },
+        "kcl": {
+          "name": "基尔霍夫电流定律（KCL）",
+          "explain": "流入节点的电流等于流出节点的电流。",
+          "into": "从 {part} 流入",
+          "out": "流出到 {part}",
+          "idle": "没有电流流过此节点。"
+        },
+        "kvl": {
+          "name": "基尔霍夫电压定律（KVL）",
+          "explain": "沿闭合回路一周，电压的升高与降低之和为零。",
+          "none": "该元件尚未处于闭合回路中。"
+        }
+      },
       "pinVoltage": "{pin} 处电压",
       "current": "电流",
       "power": "耗散功率",
@@ -361,6 +478,7 @@
         "internal": "求解时出错。请重试此修改。"
       }
     },
+    "simulateEmpty": "暂无可仿真的内容。请先添加元件。",
     "simulateOn": "实时：每次修改都会计算并检查。选择即可暂停。",
     "simulateOff": "已暂停。选择即可实时计算并检查修改。",
     "params": {
@@ -569,6 +687,7 @@
         "railCurrent": "将从 {rail} 电源轨总共取用 {actual}，而它只能提供 {limit}。",
         "logicIntoHost": "它的输出可达 {actual}，但开发板引脚最高只能承受 {limit}。",
         "logicIntoPart": "开发板将引脚驱动到 {actual}，但此元件的引脚最高只能承受 {limit}。",
+        "logicThreshold": "开发板将引脚驱动到 {actual}，略低于此元件能可靠识别为高电平的 {limit}。通常可以工作；使用电平转换器则更可靠。",
         "thermal": "发热 {actual}，但此接口只允许 {limit}。",
         "psuBudget": "整机最高耗电 {actual}；电源额定 {limit}。",
         "powerConnectors": "需要 {actual} 个 {connector}；电源提供 {limit} 个。",
@@ -714,7 +833,8 @@
         "format": "这不是 Echidna 项目文件。",
         "version": "该项目文件来自其他版本的 Echidna。",
         "invalid": "项目文件在 {path} 处有无效值。",
-        "parts": "该项目使用了此版本 Echidna 没有的元件：{parts}。"
+        "parts": "该项目使用了此版本 Echidna 没有的元件：{parts}。",
+        "devices": "该项目是整机搭建，目前尚未开放。"
       }
     },
     "ai-assistant": {
@@ -796,7 +916,8 @@
       "title": "侧边栏",
       "library": "元件",
       "assistant": "AI 助手"
-    }
+    },
+    "signOut": "退出登录"
   },
   "Parts": {
     "dc-supply": {
@@ -892,6 +1013,42 @@
     "ds18b20": {
       "name": "DS18B20 温度传感器",
       "summary": "通过 1-Wire 测量温度"
+    },
+    "led-display-tm1637": {
+      "name": "TM1637 四位 LED 数码管",
+      "summary": "四位七段数码管，带时钟冒号"
+    },
+    "lcd-1602-i2c": {
+      "name": "LCD1602 显示屏，3.3 V / 5 V",
+      "summary": "16 × 2 字符，I²C 接口；可用 3.3 V 供电"
+    },
+    "lcd-1602-pcf8574": {
+      "name": "LCD1602（带 PCF8574 转接板）",
+      "summary": "16 × 2 字符，I²C 接口；仅限 5 V"
+    },
+    "led-matrix-max7219": {
+      "name": "MAX7219 8 × 8 LED 点阵",
+      "summary": "红色 8 × 8 点阵；5 V，三个信号引脚"
+    },
+    "rgb-led-apa102": {
+      "name": "APA102 RGB LED 模块",
+      "summary": "一颗可变换任意颜色的 LED；5 V，两个信号引脚"
+    },
+    "buzzer-module-passive": {
+      "name": "无源蜂鸣器模块",
+      "summary": "播放程序产生的音调；3.3 V 或 5 V"
+    },
+    "oled-ssd1306": {
+      "name": "SSD1306 OLED 显示屏",
+      "summary": "128 × 64 像素屏幕，I²C 接口"
+    },
+    "buzzer-module-active": {
+      "name": "有源蜂鸣器模块",
+      "summary": "引脚被驱动时鸣响；3.3 V 或 5 V"
+    },
+    "light-sensor-ldr": {
+      "name": "光敏传感器模块（LDR）",
+      "summary": "用一个引脚区分光照与阴影"
     },
     "b650-atx": {
       "name": "B650 ATX 主板（AM5）",
@@ -1652,6 +1809,18 @@
     }
   },
   "Builds": {
+    "pi-alarm-clock": {
+      "name": "数字显示闹钟"
+    },
+    "pi-shadow-detector": {
+      "name": "阴影检测器"
+    },
+    "pi-weather-station": {
+      "name": "气象站"
+    },
+    "pi-thermometer": {
+      "name": "室内温度计"
+    },
     "desktop-budget": {
       "name": "入门台式机"
     },

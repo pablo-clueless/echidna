@@ -1,6 +1,7 @@
 import { builds, partsById } from "@echidna/library";
 import type { PinRef } from "@echidna/core";
 
+import { deviceBuilding, partOffered } from "@/lib/features";
 import { useProjectStore } from "@/stores/project";
 import { slotOptions } from "@/lib/project/slots";
 import { useStudioStore } from "@/stores/studio";
@@ -143,7 +144,8 @@ const run = (name: string, input: Input): ToolOutcome => {
     case "add_part": {
       const specId = str(input, "specId");
       const spec = specId ? partsById.get(specId) : undefined;
-      if (!specId || !spec) return fail(`There is no catalogue part ${specId}.`);
+      if (!specId || !spec || !partOffered(spec))
+        return fail(`There is no catalogue part ${specId}.`);
       const id = store.addComponent(specId, freeSchematicSpot());
       if (!id) {
         return fail(
@@ -284,7 +286,7 @@ const run = (name: string, input: Input): ToolOutcome => {
 
     case "load_build": {
       const buildId = str(input, "buildId");
-      if (!buildId || !builds.some((b) => b.id === buildId))
+      if (!deviceBuilding() || !buildId || !builds.some((b) => b.id === buildId))
         return fail(`There is no build ${buildId}.`);
       store.loadBuild(buildId);
       return ok(`Loaded the ${buildId} build with ${project().components.length} parts.`);
@@ -292,7 +294,8 @@ const run = (name: string, input: Input): ToolOutcome => {
 
     case "load_preset": {
       const hostSpecId = str(input, "hostSpecId");
-      if (!hostSpecId || !partsById.get(hostSpecId)?.host)
+      const host = hostSpecId ? partsById.get(hostSpecId) : undefined;
+      if (!hostSpecId || !host?.host || !partOffered(host))
         return fail(`${hostSpecId} isn't a host board.`);
       store.loadPreset(hostSpecId);
       return ok(`Started a new project on ${hostSpecId}.`);

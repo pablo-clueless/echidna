@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "buzzer-module-active",
+  "name": "Active buzzer module",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "io",
+      "name": "I/O"
+    },
+    {
+      "id": "gnd",
+      "name": "GND"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "gpio"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 3.3,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Three-pin active buzzer modules with a transistor driver (VCC, I/O, GND) are sold for 3.3 V to 5 V supplies; Joy-IT gives the same range and at most 30 mA for its KY-012 active buzzer"
+    },
+    "maxVoltage": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Three-pin active buzzer modules with a transistor driver (VCC, I/O, GND) are sold for 3.3 V to 5 V supplies; Joy-IT gives the same range and at most 30 mA for its KY-012 active buzzer"
+    },
+    "current": {
+      "value": 0.03,
+      "unit": "A",
+      "source": "estimated",
+      "reference": "Three-pin active buzzer modules with a transistor driver (VCC, I/O, GND) are sold for 3.3 V to 5 V supplies; Joy-IT gives the same range and at most 30 mA for its KY-012 active buzzer"
+    },
+    "maxInput": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "IO1": "io"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/buzzer-module-active",
+  "meshUrl": "generic/pin-header"
+}

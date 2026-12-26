@@ -1,6 +1,8 @@
 import type { ComponentSpec, Interface, SpecValue } from "@echidna/core";
 import { builds, parts } from "@echidna/library";
 
+import { deviceBuilding, partOffered } from "@/lib/features";
+
 const value = ({ value: v, unit, source }: SpecValue) =>
   `${Number(v.toPrecision(4))}${unit === "1" ? "" : ` ${unit}`}${source === "estimated" ? " (est.)" : ""}`;
 
@@ -39,18 +41,23 @@ const partLine = (spec: ComponentSpec) => {
 /**
  * The parts catalogue and reference builds as compact text for the assistant's system prompt. It is built from the
  * bundled library alone, so it is the same on every request and stays in the prompt cache.
+ * @param devices - Whether device building is on; off leaves out device modules and the builds.
  * @returns One block per part, then one line per build.
  */
-export const catalogueText = (): string =>
+export const catalogueText = (devices: boolean = deviceBuilding()): string =>
   [
     "## Parts",
-    ...parts.map(partLine),
-    "",
-    "## Reference builds (for load_build)",
-    ...builds.map(
-      (b) =>
-        `- ${b.id} [${b.deviceType}]: host ${b.hostId}; ${Object.entries(b.modules)
-          .map(([slot, part]) => `${slot}=${part}`)
-          .join(", ")}`,
-    ),
+    ...parts.filter((p) => partOffered(p, devices)).map(partLine),
+    ...(devices
+      ? [
+          "",
+          "## Reference builds (for load_build)",
+          ...builds.map(
+            (b) =>
+              `- ${b.id} [${b.deviceType}]: host ${b.hostId}; ${Object.entries(b.modules)
+                .map(([slot, part]) => `${slot}=${part}`)
+                .join(", ")}`,
+          ),
+        ]
+      : []),
   ].join("\n");

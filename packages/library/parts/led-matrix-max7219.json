@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "led-matrix-max7219",
+  "name": "MAX7219 8 × 8 LED matrix",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "gnd",
+      "name": "GND"
+    },
+    {
+      "id": "din",
+      "name": "DIN"
+    },
+    {
+      "id": "cs",
+      "name": "CS"
+    },
+    {
+      "id": "clk",
+      "name": "CLK"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "gpio"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 4.0,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Analog Devices (Maxim) MAX7219 datasheet: operating supply voltage 4.0 V to 5.5 V"
+    },
+    "maxVoltage": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Analog Devices (Maxim) MAX7219 datasheet: operating supply voltage 4.0 V to 5.5 V"
+    },
+    "current": {
+      "value": 0.33,
+      "unit": "A",
+      "source": "datasheet",
+      "reference": "Analog Devices (Maxim) MAX7219 datasheet: 330 mA with every segment on at 40 mA; a dimmer setting or fewer lit LEDs draws far less"
+    },
+    "minHigh": {
+      "value": 3.5,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Analog Devices (Maxim) MAX7219 datasheet: logic high input voltage 3.5 V minimum"
+    },
+    "logicHigh": {
+      "value": 0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "The pins wired to the board are all inputs, so the module drives nothing back into it"
+    },
+    "maxInput": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "IO1": "din",
+      "IO2": "cs",
+      "IO3": "clk"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/led-matrix-max7219",
+  "meshUrl": "generic/pin-header"
+}

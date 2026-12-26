@@ -1,6 +1,15 @@
-import { ArrowDownRight, Cpu, Drone, Laptop, PcCase, Smartphone, Watch } from "lucide-react";
+import {
+  AlarmClock,
+  ArrowDownRight,
+  CircuitBoard,
+  Cpu,
+  Monitor,
+  Thermometer,
+  Volume2,
+} from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
+import { parts, partsById } from "@echidna/library";
 import * as rootParams from "next/root-params";
 import { hasLocale } from "next-intl";
 import type { Metadata } from "next";
@@ -10,8 +19,9 @@ import { LogoMark, SiteHeader } from "@/components/home/SiteHeader";
 import { VerdictTicker } from "@/components/home/VerdictTicker";
 import { SmoothScroll } from "@/components/home/SmoothScroll";
 import { TypeHeading } from "@/components/home/TypeHeading";
-import { ComingSoon } from "@/components/home/ComingSoon";
+import { SectionNav } from "@/components/home/SectionNav";
 import { PixelField } from "@/components/home/PixelField";
+import { ArrowLink } from "@/components/home/ArrowLink";
 import { LineIcon } from "@/components/home/LineIcon";
 import { SwapDemo } from "@/components/home/SwapDemo";
 import { localeNames, routing } from "@/i18n/routing";
@@ -20,35 +30,44 @@ import { CountUp } from "@/components/home/CountUp";
 import { Reveal } from "@/components/home/Reveal";
 import { InView } from "@/components/home/InView";
 import { Badge } from "@/components/ui/badge";
+import { partOffered } from "@/lib/features";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const checks = ["connects", "powered", "cool"] as const;
 
-const devices = [
-  { key: "smartphone", icon: Smartphone },
-  { key: "desktop", icon: PcCase },
-  { key: "laptop", icon: Laptop },
-  { key: "drone", icon: Drone },
-  { key: "iot", icon: Cpu },
-  { key: "wearable", icon: Watch },
+const builds = [
+  { key: "projects", icon: AlarmClock },
+  { key: "boards", icon: Cpu },
+  { key: "sensors", icon: Thermometer },
+  { key: "displays", icon: Monitor },
+  { key: "buzzers", icon: Volume2 },
+  { key: "circuits", icon: CircuitBoard },
 ] as const;
 
 const stats = [
-  { key: "devices", value: devices.length },
+  { key: "parts", value: parts.filter((p) => partOffered(p)).length },
   { key: "checks", value: checks.length },
-  { key: "sources", value: 3 },
+  { key: "sources", value: 2 },
   { key: "languages", value: routing.locales.length },
 ] as const;
 
-const specRows = [
-  { key: "battery", value: "12.4 Wh", source: "datasheet" },
-  { key: "display", value: "0.42 A", source: "teardown" },
-  { key: "soc", value: "8.5 W", source: "estimated" },
-] as const;
+/** Supply currents shown as examples of provenance, read from the library so they match the studio. */
+const specRows = (
+  [
+    { key: "display", specId: "oled-ssd1306" },
+    { key: "sensor", specId: "bme280" },
+    { key: "buzzer", specId: "buzzer-module-passive" },
+  ] as const
+).flatMap(({ key, specId }) => {
+  const current = partsById.get(specId)?.supply?.current;
+  return current && current.source !== "teardown"
+    ? [{ key, milliamps: current.value * 1000, source: current.source }]
+    : [];
+});
 
 const sourceBadge = {
   datasheet: "border-foreground/30",
-  teardown: "border-foreground/30 bg-muted",
   estimated: "border-dashed border-foreground/45 italic",
 } as const;
 
@@ -81,11 +100,11 @@ const SectionHead = ({ index, label, heading, lead }: SectionHeadProps) => (
       </p>
       <TypeHeading
         text={heading}
-        className="mt-5 text-4xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl"
+        className="mt-5 text-3xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-4xl lg:text-5xl"
       />
     </div>
     <Reveal delay={200} className="lg:max-w-md lg:justify-self-end">
-      <p className="text-muted-foreground text-lg leading-relaxed">{lead}</p>
+      <p className="text-muted-foreground text-base leading-relaxed">{lead}</p>
     </Reveal>
   </div>
 );
@@ -103,6 +122,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 const HomePage = async () => {
   const t = await getTranslations("Home");
+  const format = await getFormatter();
   const languages = routing.locales.map((l) => ({ code: l, name: localeNames[l] }));
 
   return (
@@ -117,7 +137,7 @@ const HomePage = async () => {
                 <p className={cn(eyebrow, "motion-safe:animate-rise")} style={rise(0)}>
                   {t("hero.tagline")}
                 </p>
-                <h1 className="text-[2.75rem] leading-[0.95] font-semibold tracking-[-0.045em] text-balance sm:text-6xl xl:text-7xl">
+                <h1 className="text-4xl leading-none font-semibold tracking-[-0.04em] text-balance sm:text-5xl xl:text-6xl">
                   <span className="motion-safe:animate-rise block" style={rise(80)}>
                     {t.rich("hero.titleTop", { mark: plain })}
                   </span>
@@ -140,7 +160,7 @@ const HomePage = async () => {
                 className="motion-safe:animate-rise col-span-2 flex items-end p-6 sm:p-8 lg:col-span-2 lg:col-start-2 lg:row-start-3"
                 style={rise(300)}
               >
-                <p className="text-muted-foreground max-w-md text-[15px] leading-relaxed">
+                <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
                   {t("hero.lead")}
                 </p>
               </div>
@@ -154,16 +174,27 @@ const HomePage = async () => {
                 <ArrowDownRight className="size-6 transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/down:translate-x-1.5 group-hover/down:translate-y-1.5" />
                 <span className="text-sm font-medium">{t("hero.secondary")}</span>
               </a>
-              {/* The studio isn't open to visitors yet, so this says so rather than linking there. */}
-              <div className="bg-signal text-signal-foreground col-span-2 flex min-h-44 flex-col justify-between p-5 lg:col-span-2 lg:col-start-1 lg:row-start-4">
-                <span className="max-w-56 text-lg leading-tight font-semibold tracking-tight">
+              <Link
+                href="/waitlist"
+                className="group/go bg-signal text-signal-foreground! relative col-span-2 flex min-h-44 flex-col justify-between overflow-hidden p-5 no-underline lg:col-span-2 lg:col-start-1 lg:row-start-4"
+              >
+                <span className="max-w-56 text-base leading-tight font-semibold tracking-tight">
                   {t("hero.slogan")}
                 </span>
-                <span className="flex items-center justify-between gap-2">
-                  <ComingSoon label={t("comingSoon")} />
-                  <span aria-hidden className="bg-signal-foreground size-3" />
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  {t("joinWaitlist")}
+                  <span
+                    aria-hidden
+                    className="transition-transform duration-300 group-hover/go:translate-x-1"
+                  >
+                    →
+                  </span>
                 </span>
-              </div>
+                <span
+                  aria-hidden
+                  className="bg-signal-foreground absolute right-5 bottom-5 size-3 transition-all duration-500 ease-[cubic-bezier(0.6,0,0.2,1)] group-hover/go:size-9 group-hover/go:rotate-90"
+                />
+              </Link>
               <div className="min-h-36 lg:col-start-4 lg:row-start-4">
                 <VerdictTicker />
               </div>
@@ -192,6 +223,7 @@ const HomePage = async () => {
             </div>
           </div>
         </section>
+        <SectionNav />
         <section className="band-ink">
           <div className={cn(shell, "grid sm:grid-cols-2 lg:grid-cols-4")}>
             {stats.map(({ key, value }) => (
@@ -206,7 +238,7 @@ const HomePage = async () => {
                 <div>
                   <CountUp
                     value={value}
-                    className="block text-7xl font-semibold tracking-tighter tabular-nums lg:text-8xl"
+                    className="block text-5xl font-semibold tracking-tighter tabular-nums lg:text-7xl"
                   />
                   <p className={cn(eyebrow, "mt-3")}>{t(`stats.${key}.label`)}</p>
                 </div>
@@ -217,7 +249,7 @@ const HomePage = async () => {
             ))}
           </div>
         </section>
-        <section id="swap" className="band-paper scroll-mt-14">
+        <section id="swap" className="band-paper scroll-mt-12">
           <div className={shell}>
             <SectionHead
               index={1}
@@ -236,7 +268,7 @@ const HomePage = async () => {
             </div>
           </div>
         </section>
-        <section id="checks" className="band-ink scroll-mt-14">
+        <section id="checks" className="band-ink scroll-mt-12">
           <div className={shell}>
             <SectionHead
               index={2}
@@ -251,7 +283,7 @@ const HomePage = async () => {
                 <Reveal key={key} delay={i * 120} className="sm:first:*:pl-0 sm:last:*:border-r-0">
                   <div className="group/check flex h-full min-h-96 flex-col justify-between gap-8 border-b py-8 transition-colors duration-500 sm:border-r sm:border-b-0 sm:px-6 lg:min-h-120 lg:px-8">
                     <div className="flex items-baseline justify-between gap-4">
-                      <h3 className="text-xl font-medium tracking-tight lg:text-2xl">
+                      <h3 className="text-lg font-medium tracking-tight lg:text-xl">
                         {t(`checks.${key}.title`)}
                       </h3>
                       <span className="text-muted-foreground font-mono text-xs">{`0${i + 1}`}</span>
@@ -269,27 +301,27 @@ const HomePage = async () => {
             </div>
           </div>
         </section>
-        <section id="devices" className="band-paper scroll-mt-14">
+        <section id="build" className="band-paper scroll-mt-12">
           <div className={shell}>
             <SectionHead
               index={3}
-              label={t("sections.devices")}
-              heading={t("devices.heading")}
-              lead={t("devices.lead")}
+              label={t("sections.build")}
+              heading={t("build.heading")}
+              lead={t("build.lead")}
             />
             <ul className="mb-24 border-t lg:mb-36">
-              {devices.map(({ key, icon: Icon }, i) => (
+              {builds.map(({ key, icon: Icon }, i) => (
                 <li key={key} className="border-b">
                   <Reveal delay={i * 60}>
-                    <div className="group/row before:bg-muted relative grid grid-cols-[3.5rem_1fr] items-center gap-x-5 gap-y-1 py-4 before:absolute before:inset-0 before:origin-left before:scale-x-0 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.6,0,0.2,1)] hover:before:scale-x-100 sm:grid-cols-[4.5rem_1.1fr_1fr_auto] sm:gap-x-8 sm:py-5">
+                    <div className="group/row before:bg-muted relative grid grid-cols-[3.5rem_1fr] items-center gap-x-5 gap-y-1 before:absolute before:inset-0 before:origin-left before:scale-x-0 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.6,0,0.2,1)] hover:before:scale-x-100 sm:grid-cols-[4.5rem_1.1fr_1fr_auto] sm:gap-x-8">
                       <span className="bg-background group-hover/row:bg-signal group-hover/row:text-signal-foreground relative row-span-2 grid aspect-square place-items-center border transition-colors duration-300 group-hover/row:border-transparent sm:row-span-1">
                         <Icon className="size-6 transition-transform duration-500 group-hover/row:scale-110 group-hover/row:-rotate-6" />
                       </span>
-                      <h3 className="relative text-2xl font-semibold tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/row:translate-x-2 sm:text-4xl lg:text-5xl">
-                        {t(`devices.${key}.name`)}
+                      <h3 className="relative text-xl font-semibold tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/row:translate-x-2 sm:text-3xl lg:text-4xl">
+                        {t(`build.${key}.name`)}
                       </h3>
                       <p className="text-muted-foreground relative text-sm sm:text-base">
-                        {t(`devices.${key}.examples`)}
+                        {t(`build.${key}.examples`)}
                       </p>
                       <span className="text-muted-foreground relative hidden pr-2 font-mono text-xs sm:block">{`0${i + 1}`}</span>
                     </div>
@@ -299,7 +331,7 @@ const HomePage = async () => {
             </ul>
           </div>
         </section>
-        <section id="provenance" className="band-ink scroll-mt-14">
+        <section id="provenance" className="band-ink scroll-mt-12">
           <div className={shell}>
             <SectionHead
               index={4}
@@ -308,7 +340,7 @@ const HomePage = async () => {
               lead={t("provenance.lead")}
             />
             <ul className="mb-24 border-t lg:mb-36">
-              {specRows.map(({ key, value, source }, i) => (
+              {specRows.map(({ key, milliamps, source }, i) => (
                 <li key={key} className="border-b">
                   <Reveal delay={i * 90}>
                     <div className="group/spec grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2 py-5 sm:grid-cols-[auto_1fr_auto_8rem] sm:gap-x-8 sm:py-7">
@@ -316,8 +348,10 @@ const HomePage = async () => {
                         aria-hidden
                         className="bg-signal h-5 w-0.75 transition-[height] duration-300 group-hover/spec:h-9"
                       />
-                      <span className="text-base sm:text-xl">{t(`provenance.rows.${key}`)}</span>
-                      <span className="font-mono text-2xl tabular-nums sm:text-4xl">{value}</span>
+                      <span className="text-base sm:text-lg">{t(`provenance.rows.${key}`)}</span>
+                      <span className="font-mono text-xl tabular-nums sm:text-3xl">
+                        {`${format.number(milliamps, { maximumFractionDigits: 1 })} mA`}
+                      </span>
                       <Badge
                         variant="outline"
                         className={cn(
@@ -338,10 +372,10 @@ const HomePage = async () => {
           <div className={cn(shell, "flex flex-col items-center text-center")}>
             <TypeHeading
               text={t("languages.heading")}
-              className="text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl"
+              className="text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl lg:text-5xl"
             />
             <Reveal delay={200}>
-              <p className="text-muted-foreground mt-4 max-w-md text-lg">{t("languages.lead")}</p>
+              <p className="text-muted-foreground mt-4 max-w-md text-base">{t("languages.lead")}</p>
             </Reveal>
           </div>
           <div className="group/marquee mt-14 mask-[linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
@@ -354,7 +388,7 @@ const HomePage = async () => {
                   <li
                     key={`${round}-${code}`}
                     lang={code}
-                    className="bg-card hover:bg-signal hover:text-signal-foreground flex h-20 min-w-48 items-center justify-center gap-3 border px-8 text-lg font-medium transition-colors duration-300"
+                    className="bg-card hover:bg-signal hover:text-signal-foreground flex h-20 min-w-48 items-center justify-center gap-3 border px-8 text-base font-medium transition-colors duration-300"
                   >
                     <span className="font-mono text-[10px] tracking-[0.18em] uppercase opacity-60">
                       {code}
@@ -372,19 +406,20 @@ const HomePage = async () => {
             <TypeHeading
               text={t("cta.heading")}
               block="var(--home-signal-foreground)"
-              className="max-w-xl text-5xl leading-[0.98] font-semibold tracking-[-0.04em] text-balance lg:text-7xl"
+              className="max-w-xl text-4xl leading-none font-semibold tracking-[-0.04em] text-balance lg:text-6xl"
             />
           </div>
           <div className="band-ink flex flex-col items-start justify-end gap-8 px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
-            <p className="text-muted-foreground max-w-md text-lg leading-relaxed">
+            <p className="text-muted-foreground max-w-md text-base leading-relaxed">
               {t("cta.body")}
             </p>
+            <ArrowLink href="/waitlist">{t("joinWaitlist")}</ArrowLink>
           </div>
         </section>
       </main>
       <footer className="band-ink border-t">
         <div className={cn(shell, "flex flex-col gap-16 py-14 lg:py-20")}>
-          <p className="max-w-4xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-7xl">
+          <p className="max-w-4xl text-3xl leading-none font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
             {t.rich("hero.titleTop", { mark: plain })}{" "}
             <span className="text-muted-foreground">
               {t.rich("hero.titleBottom", { mark: plain })}

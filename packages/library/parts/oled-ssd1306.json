@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "oled-ssd1306",
+  "name": "SSD1306 OLED display, 0.96 in, I²C",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "gnd",
+      "name": "GND"
+    },
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "scl",
+      "name": "SCL"
+    },
+    {
+      "id": "sda",
+      "name": "SDA"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "i2c"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 3.3,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "DFRobot DFR0650 0.96 in 128 × 64 OLED display (SSD1306) specification: supply 3.3 V to 5 V"
+    },
+    "maxVoltage": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "DFRobot DFR0650 0.96 in 128 × 64 OLED display (SSD1306) specification: supply 3.3 V to 5 V"
+    },
+    "current": {
+      "value": 0.024,
+      "unit": "A",
+      "source": "datasheet",
+      "reference": "DFRobot DFR0650 0.96 in 128 × 64 OLED display (SSD1306) specification: about 24 mA over I²C with the full screen lit, about 2 mA with it off, at 3.3 V or 5 V"
+    },
+    "maxInput": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "SDA": "sda",
+      "SCL": "scl"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/oled-ssd1306",
+  "meshUrl": "generic/pin-header"
+}

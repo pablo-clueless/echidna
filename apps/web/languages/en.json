@@ -1,9 +1,11 @@
 {
   "Metadata": {
-    "description": "Compose circuit boards and devices in 3D, simulate them and see instantly whether every component will work.",
+    "description": "Compose circuit boards in 3D, simulate them and see instantly whether every component will work.",
     "imageAlt": "The Echidna home page: “Know it works before you build it.” beside a 3D development board with all checks passed."
   },
   "Home": {
+    "joinWaitlist": "Join the waitlist",
+    "signIn": "Sign in",
     "footer": "Echidna is in early development.",
     "hero": {
       "eyebrow": "A 3D studio for circuit boards and devices",
@@ -48,50 +50,49 @@
         "body": "The heat it gives off fits the slot’s thermal budget and the cooling around it."
       }
     },
-    "devices": {
-      "heading": "Six kinds of device, one set of rules",
-      "lead": "Recreate a real device from a preset or start from a blank board. Each type has its own catalogue of swappable parts.",
-      "smartphone": {
-        "name": "Smartphones",
-        "examples": "iPhone and Galaxy presets"
+    "build": {
+      "heading": "From one LED to a Raspberry Pi project",
+      "lead": "Load a ready-made project or start from a blank board, then add and swap parts as you go.",
+      "projects": {
+        "name": "Ready-made projects",
+        "examples": "Alarm clock, shadow detector and weather station"
       },
-      "desktop": {
-        "name": "Desktop PCs",
-        "examples": "Budget, gaming and workstation builds"
-      },
-      "laptop": {
-        "name": "Laptops",
-        "examples": "Ultrabook and gaming presets"
-      },
-      "drone": {
-        "name": "Drones",
-        "examples": "DJI Mini series and 5-inch FPV"
-      },
-      "iot": {
+      "boards": {
         "name": "Dev boards",
         "examples": "Raspberry Pi, ESP32 and Arduino"
       },
-      "wearable": {
-        "name": "Wearables",
-        "examples": "Smartwatch and fitness band"
+      "sensors": {
+        "name": "Sensors",
+        "examples": "Temperature, light, motion and distance"
+      },
+      "displays": {
+        "name": "Displays and lights",
+        "examples": "OLED, LCD, clock digits and LED matrix"
+      },
+      "buzzers": {
+        "name": "Buzzers",
+        "examples": "Active and passive, and you can hear them"
+      },
+      "circuits": {
+        "name": "Circuits",
+        "examples": "LEDs, resistors, transistors and switches"
       }
     },
     "provenance": {
       "heading": "Every number shows where it came from",
-      "lead": "Values are labelled as datasheet, teardown or estimate, so you know how far to trust a verdict. When a fail rests only on estimates, Echidna says it is likely to fail rather than certain.",
+      "lead": "Values are labelled as datasheet or estimate, so you know how far to trust a verdict. When a fail rests only on estimates, Echidna says it is likely to fail rather than certain.",
       "datasheet": "Datasheet",
-      "teardown": "Teardown",
       "estimated": "Estimate",
       "rows": {
-        "battery": "Battery energy",
-        "display": "Display current",
-        "soc": "Processor peak power"
+        "display": "OLED display current",
+        "sensor": "Weather sensor current",
+        "buzzer": "Buzzer current"
       }
     },
     "cta": {
       "heading": "Start with a blank board",
-      "body": "The studio is coming soon. You’ll pick a part from the library and see its verdict as you place it.",
-      "eyebrow": "Coming soon"
+      "body": "Join the waitlist, and once you're invited, pick a part from the library and see its verdict as you place it.",
+      "eyebrow": "Start building"
     },
     "assembly": {
       "label": "Development board with every part in place; pressing the power button lights each part in turn as power reaches it",
@@ -119,15 +120,16 @@
       "lead": "Every swap is checked the moment you make it. Try it here with the simplest circuit there is."
     },
     "sections": {
+      "label": "On this page",
       "swap": "Try it",
       "checks": "Verdicts",
-      "devices": "Devices",
+      "build": "Build",
       "provenance": "Data"
     },
     "stats": {
-      "devices": {
-        "label": "Device types",
-        "body": "Phones, PCs, laptops, drones, dev boards and wearables."
+      "parts": {
+        "label": "Parts to build with",
+        "body": "Dev boards, sensors, displays, buzzers and the everyday components around them."
       },
       "checks": {
         "label": "Checks per part",
@@ -135,7 +137,7 @@
       },
       "sources": {
         "label": "Data sources",
-        "body": "Every value is labelled datasheet, teardown or estimate."
+        "body": "Every value is labelled datasheet or estimate."
       },
       "languages": {
         "label": "Languages",
@@ -145,8 +147,78 @@
     "languages": {
       "heading": "Speaks your language",
       "lead": "Every label, verdict and explanation, in seven languages."
+    }
+  },
+  "Errors": {
+    "notFound": {
+      "title": "Page not found",
+      "body": "There is nothing at this address. The link may be old or mistyped.",
+      "home": "Go to the home page"
     },
-    "comingSoon": "Coming soon"
+    "crashed": {
+      "title": "Something went wrong",
+      "body": "The page hit an unexpected error. Your project is saved in this browser. Try again, or reload the page if it keeps happening.",
+      "retry": "Try again"
+    }
+  },
+  "Forms": {
+    "email": "Enter a valid email address.",
+    "limited": "Too many tries. Wait a while and try again.",
+    "failed": "Something went wrong. Try again."
+  },
+  "Waitlist": {
+    "title": "Join the waitlist",
+    "body": "Echidna is invite-only for now. Leave your email and we'll write to you when it's your turn.",
+    "email": "Email",
+    "note": "What would you like to build? (optional)",
+    "submit": "Join the waitlist",
+    "sentTitle": "Check your inbox",
+    "sentBody": "If this address isn't on the list yet, we've sent it a link to confirm. The link works for 48 hours.",
+    "privacy": "We use your email only for the waitlist, your invitation and signing in. Each email has a link to delete your data.",
+    "invited": "Already invited?",
+    "confirm": {
+      "title": "Confirm your email",
+      "body": "Press the button to take your place on the waitlist.",
+      "button": "Confirm my email",
+      "done": "You're on the list. We'll email you when it's your turn.",
+      "invalid": "This link has expired or was already used. If you haven't confirmed yet, join again to get a new one."
+    },
+    "leave": {
+      "title": "Delete my data",
+      "body": "This removes your email from Echidna, along with your place on the list and your account. It can't be undone.",
+      "button": "Delete my data",
+      "done": "Your data has been deleted.",
+      "invalid": "This link isn't valid."
+    }
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "body": "We'll email you a link. There's no password to remember.",
+    "submit": "Email me a link",
+    "sentTitle": "Check your inbox",
+    "sentBody": "If this address has been invited, a sign-in link is on its way. The link works for 15 minutes.",
+    "expired": "That link has expired or was already used. Ask for a new one.",
+    "confirmTitle": "Sign in to Echidna",
+    "confirmButton": "Sign in",
+    "notInvited": "Not invited yet?"
+  },
+  "Emails": {
+    "confirm": {
+      "subject": "Confirm your place on the Echidna waitlist",
+      "body": "Confirm your email to join the Echidna waitlist. The link works for 48 hours. If you didn't ask for this, ignore this email.",
+      "button": "Confirm my email"
+    },
+    "invite": {
+      "subject": "You're invited to Echidna",
+      "body": "It's your turn. Sign in with this email address to open the Echidna studio.",
+      "button": "Sign in"
+    },
+    "signIn": {
+      "subject": "Your Echidna sign-in link",
+      "body": "Use this link to sign in to Echidna. It works once, for 15 minutes. If you didn't ask for it, ignore this email.",
+      "button": "Sign in"
+    },
+    "leave": "Delete my data"
   },
   "Preferences": {
     "language": "Language",
@@ -171,7 +243,7 @@
         "passives": "Passives",
         "semiconductors": "Semiconductors",
         "devBoards": "Dev boards",
-        "sensors": "Sensors",
+        "sensors": "Sensors and modules",
         "motherboards": "Motherboards",
         "pcParts": "PC parts",
         "laptops": "Laptop boards",
@@ -199,7 +271,10 @@
         "orbitRight": "Orbit right",
         "tiltUp": "Tilt up",
         "tiltDown": "Tilt down",
-        "turnPart": "Turn selected part"
+        "turnPart": "Turn selected part",
+        "sound": "Buzzer sound",
+        "soundOn": "Turn buzzer sound on",
+        "soundOff": "Turn buzzer sound off"
       },
       "overlays": {
         "label": "Overlays",
@@ -229,6 +304,7 @@
       "partLabel": "{id}, {name}",
       "hint": "Drag pin to pin to wire · <key>R</key> rotate · <key>Del</key> delete · double-click to fit",
       "startFromBoard": "Start from {board}",
+      "piProjects": "Raspberry Pi projects",
       "deviceTypes": {
         "desktop": "Desktops",
         "laptop": "Laptops",
@@ -290,6 +366,47 @@
       "parameters": "Parameters",
       "liveValues": "Live values",
       "ratings": "Ratings",
+      "screen": {
+        "title": "Screen",
+        "off": "Screen is off",
+        "caption": "A preview: the time now, and this project's ambient temperature when a temperature sensor is plugged into the same board. Your program decides what the screen really shows.",
+        "paused": "Off: the simulation is paused.",
+        "unpowered": "Off: not powered. Plug it into a header on a board.",
+        "low": "Off: {voltage} is below the {min} it needs.",
+        "high": "Off: {voltage} is above its {max} limit."
+      },
+      "buzzer": {
+        "title": "Sound",
+        "paused": "Silent: the simulation is paused.",
+        "steady": "Sounding at {frequency}, for as long as it is powered.",
+        "beeping": "Beeping at {frequency}, as the generated program drives it.",
+        "unpowered": "Silent: it doesn’t have the supply it needs.",
+        "mute": "Mute",
+        "unmute": "Unmute"
+      },
+      "laws": {
+        "title": "Circuit laws",
+        "ohm": {
+          "name": "Ohm’s law",
+          "explain": "The voltage across a resistor equals the current through it times its resistance."
+        },
+        "power": {
+          "name": "Power law",
+          "explain": "The power a part handles equals the voltage across it times the current through it."
+        },
+        "kcl": {
+          "name": "Kirchhoff’s current law (KCL)",
+          "explain": "The current flowing into a junction equals the current flowing out of it.",
+          "into": "In from {part}",
+          "out": "Out to {part}",
+          "idle": "No current flows through this junction."
+        },
+        "kvl": {
+          "name": "Kirchhoff’s voltage law (KVL)",
+          "explain": "Going round a closed loop, the voltage rises and drops add up to zero.",
+          "none": "This part isn’t in a closed loop yet."
+        }
+      },
       "pinVoltage": "Voltage at {pin}",
       "current": "Current",
       "power": "Power dissipated",
@@ -361,6 +478,7 @@
         "internal": "Something went wrong while solving. Try the change again."
       }
     },
+    "simulateEmpty": "Nothing to simulate yet. Add a part first.",
     "simulateOn": "Live: every change is solved and checked. Select to pause.",
     "simulateOff": "Paused. Select to solve and check changes live.",
     "params": {
@@ -569,6 +687,7 @@
         "railCurrent": "Would draw {actual} in total from the {rail} rail, which supplies {limit}.",
         "logicIntoHost": "Its outputs reach {actual}, but the board’s pins take at most {limit}.",
         "logicIntoPart": "The board drives its pins to {actual}, but this part’s pins take at most {limit}.",
+        "logicThreshold": "The board drives its pins to {actual}, just under the {limit} this part is sure to read as high. It often works; a level shifter makes it certain.",
         "thermal": "Gives off {actual}, but the slot allows {limit}.",
         "psuBudget": "The build draws up to {actual}; the PSU is rated for {limit}.",
         "powerConnectors": "Needs {actual} × {connector}; the PSU has {limit}.",
@@ -714,7 +833,8 @@
         "format": "That isn’t an Echidna project file.",
         "version": "That project file is from a different version of Echidna.",
         "invalid": "The project file has a bad value at {path}.",
-        "parts": "The project uses parts this version of Echidna doesn’t have: {parts}."
+        "parts": "The project uses parts this version of Echidna doesn’t have: {parts}.",
+        "devices": "That project is a device build, which isn’t available yet."
       }
     },
     "ai-assistant": {
@@ -796,7 +916,8 @@
       "title": "Sidebar",
       "library": "Components",
       "assistant": "AI Assistant"
-    }
+    },
+    "signOut": "Sign out"
   },
   "Parts": {
     "dc-supply": {
@@ -892,6 +1013,42 @@
     "ds18b20": {
       "name": "DS18B20 temperature sensor",
       "summary": "Temperature over 1-Wire"
+    },
+    "led-display-tm1637": {
+      "name": "TM1637 4-digit LED display",
+      "summary": "Four 7-segment digits with a clock colon"
+    },
+    "lcd-1602-i2c": {
+      "name": "LCD1602 display, 3.3 V / 5 V",
+      "summary": "16 × 2 characters over I²C; runs from 3.3 V"
+    },
+    "lcd-1602-pcf8574": {
+      "name": "LCD1602 with PCF8574 backpack",
+      "summary": "16 × 2 characters over I²C; 5 V only"
+    },
+    "led-matrix-max7219": {
+      "name": "MAX7219 8 × 8 LED matrix",
+      "summary": "Red 8 × 8 dots; 5 V, three signal pins"
+    },
+    "rgb-led-apa102": {
+      "name": "APA102 RGB LED module",
+      "summary": "One LED in any colour; 5 V, two signal pins"
+    },
+    "buzzer-module-passive": {
+      "name": "Passive buzzer module",
+      "summary": "Plays the tones your program makes; 3.3 V or 5 V"
+    },
+    "oled-ssd1306": {
+      "name": "SSD1306 OLED display",
+      "summary": "128 × 64 pixel screen over I²C"
+    },
+    "buzzer-module-active": {
+      "name": "Active buzzer module",
+      "summary": "Beeps when its pin is driven; 3.3 V or 5 V"
+    },
+    "light-sensor-ldr": {
+      "name": "Light sensor module (LDR)",
+      "summary": "Tells light from shadow on one pin"
     },
     "b650-atx": {
       "name": "B650 ATX motherboard (AM5)",
@@ -1652,6 +1809,18 @@
     }
   },
   "Builds": {
+    "pi-alarm-clock": {
+      "name": "Alarm clock with a digital face"
+    },
+    "pi-shadow-detector": {
+      "name": "Shadow detector"
+    },
+    "pi-weather-station": {
+      "name": "Weather station"
+    },
+    "pi-thermometer": {
+      "name": "Room thermometer"
+    },
     "desktop-budget": {
       "name": "Budget desktop"
     },

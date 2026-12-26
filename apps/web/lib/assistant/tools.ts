@@ -1,5 +1,7 @@
 import type { BetaTool } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 
+import { deviceBuilding } from "@/lib/features";
+
 const pin = {
   type: "object",
   properties: {
@@ -149,7 +151,12 @@ export const READ_ONLY_TOOLS: ReadonlySet<string> = new Set<AssistantToolName>([
 
 /**
  * The tool definitions as sent to the API: strict, so every input matches its schema.
+ * @param devices - Whether device building is on; off leaves out `load_build`, which has no builds to load.
  * @returns The tools, in a fixed order so the prompt cache prefix stays stable.
  */
-export const apiTools = (): BetaTool[] =>
-  ASSISTANT_TOOLS.map((tool) => ({ ...tool, input_schema: tool.input_schema, strict: true }));
+export const apiTools = (devices: boolean = deviceBuilding()): BetaTool[] =>
+  ASSISTANT_TOOLS.filter((tool) => devices || tool.name !== "load_build").map((tool) => ({
+    ...tool,
+    input_schema: tool.input_schema,
+    strict: true,
+  }));

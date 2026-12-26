@@ -66,25 +66,36 @@ const to92 = (pins: [string, string, string]): Footprint => ({
 });
 
 /**
- * A single-row 2.54 mm pin header, where a dev board or sensor module connects to this board. Pin 1 is square.
- * @param pins - Pin IDs from left to right.
- * @param label - Printed beside the header, such as the module's name.
+ * A small circuit board that stands on this one on its own pin header, such as a Raspberry Pi or a display: its
+ * outline at life size, with pads where its header is. Pin 1 is square.
+ * @param pins - Pin IDs along the header, from the left or, for a header down a side, from the back.
+ * @param label - Printed inside the outline.
+ * @param size - The module's outline: `w` across and `d` deep, in millimetres.
+ * @param at - The middle of the header, from the module's centre.
+ * @param along - Whether the header runs across the module (`x`) or down one side (`z`).
  * @returns The footprint.
  */
-const pinHeader = (pins: string[], label: string): Footprint => {
-  const width = pins.length * 2.54;
-  return {
-    pads: pins.map((pin, i) =>
-      tht(pin, (i - (pins.length - 1) / 2) * 2.54, 1.7, 1.0, i === 0 ? "rect" : "round"),
-    ),
-    courtyard: { w: width + 0.6, h: 3.2 },
-    silk: [
-      { kind: "rect", x: 0, z: 0, w: width, h: 2.54 },
-      { kind: "text", x: 0, z: 2.6, text: label, size: 1.2 },
-    ],
-    ref: { x: 0, z: -2.4 },
-  };
-};
+const boardModule = (
+  pins: string[],
+  label: string,
+  size: { w: number; d: number },
+  at: { x: number; z: number },
+  along: "x" | "z" = "x",
+): Footprint => ({
+  pads: pins.map((pin, i) => {
+    const step = (i - (pins.length - 1) / 2) * 2.54;
+    return {
+      ...tht(pin, along === "x" ? at.x + step : at.x, 1.7, 1.0, i === 0 ? "rect" : "round"),
+      z: along === "z" ? at.z + step : at.z,
+    };
+  }),
+  courtyard: { w: size.w + 1, h: size.d + 1 },
+  silk: [
+    { kind: "rect", x: 0, z: 0, w: size.w, h: size.d },
+    { kind: "text", x: 0, z: 0, text: label, size: 1.6 },
+  ],
+  ref: { x: 0, z: -size.d / 2 - 1.4 },
+});
 
 /**
  * A desktop or laptop module's outline at life size: what it covers of the chassis floor or the board it plugs into.
@@ -388,13 +399,109 @@ export const footprints: Record<string, Footprint> = {
   "module/pvIsolator": moduleOutline(125, 100, "PV DC"),
   "module/consumerUnit": moduleOutline(280, 120, "AC"),
   "module/wifiDongle": moduleOutline(60, 25, "WI-FI"),
-  "header/raspberry-pi": pinHeader(["3v3", "5v", "gnd", "sda", "scl", "gpio23", "gpio24"], "RPI"),
-  "header/esp32-devkitc": pinHeader(["3v3", "5v", "gnd", "sda", "scl", "gpio4", "gpio5"], "ESP32"),
-  "header/arduino-uno-r4": pinHeader(["3v3", "5v", "gnd", "sda", "scl", "d2", "d3"], "UNO R4"),
-  "header/bme280": pinHeader(["vdd", "gnd", "sda", "scl"], "BME280"),
-  "header/hc-sr04": pinHeader(["vcc", "trig", "echo", "gnd"], "HC-SR04"),
-  "header/ds18b20": pinHeader(["vdd", "dq", "gnd"], "DS18B20"),
-  "header/hc-sr501": pinHeader(["vcc", "out", "gnd"], "HC-SR501"),
+  // Dev boards: a Raspberry Pi is 85 × 56 mm with its GPIO header along the back; an ESP32-DevKitC about
+  // 54.4 × 27.9 mm; an UNO R4 Minima about 68.9 × 53.3 mm with its digital header along the back.
+  "header/raspberry-pi": boardModule(
+    ["3v3", "5v", "gnd", "sda", "scl", "gpio23", "gpio24", "gpio25"],
+    "RASPBERRY PI",
+    { w: 85, d: 56 },
+    { x: -10, z: -24.5 },
+  ),
+  "header/esp32-devkitc": boardModule(
+    ["3v3", "5v", "gnd", "sda", "scl", "gpio4", "gpio5", "gpio18"],
+    "ESP32",
+    { w: 54.4, d: 27.9 },
+    { x: 0, z: 12.7 },
+  ),
+  "header/arduino-uno-r4": boardModule(
+    ["3v3", "5v", "gnd", "sda", "scl", "d2", "d3", "d4"],
+    "UNO R4",
+    { w: 68.9, d: 53.3 },
+    { x: 10, z: -24.1 },
+  ),
+  // Sensor and display modules, at the size of the common boards: 45 × 20 mm for the HC-SR04, 87 × 32 mm for the
+  // Waveshare LCD and 32 × 14 mm for the light sensor, from their makers; the others are typical outlines.
+  "header/bme280": boardModule(
+    ["vdd", "gnd", "scl", "sda"],
+    "BME280",
+    { w: 15, d: 12 },
+    { x: 0, z: 4.4 },
+  ),
+  "header/hc-sr04": boardModule(
+    ["vcc", "trig", "echo", "gnd"],
+    "HC-SR04",
+    { w: 45, d: 20 },
+    { x: 0, z: 8.4 },
+  ),
+  // A bare TO-92 part, not a module: pins 1 to 3 are ground, data and supply, seen from the flat face.
+  "header/ds18b20": to92(["gnd", "dq", "vdd"]),
+  "header/hc-sr501": boardModule(
+    ["vcc", "out", "gnd"],
+    "HC-SR501",
+    { w: 32, d: 24 },
+    { x: 0, z: 10.4 },
+  ),
+  "header/oled-ssd1306": boardModule(
+    ["gnd", "vcc", "scl", "sda"],
+    "SSD1306",
+    { w: 27.3, d: 27.8 },
+    { x: 0, z: -12.2 },
+  ),
+  "header/led-display-tm1637": boardModule(
+    ["clk", "dio", "vcc", "gnd"],
+    "TM1637",
+    { w: 42, d: 24 },
+    { x: 19.2, z: 0 },
+    "z",
+  ),
+  "header/led-matrix-max7219": boardModule(
+    ["vcc", "gnd", "din", "cs", "clk"],
+    "MAX7219",
+    { w: 50, d: 32 },
+    { x: -23.2, z: 0 },
+    "z",
+  ),
+  "header/rgb-led-apa102": boardModule(
+    ["vcc", "di", "ci", "gnd"],
+    "APA102",
+    { w: 15, d: 15 },
+    { x: 0, z: 5.8 },
+  ),
+  "header/lcd-1602-i2c": boardModule(
+    ["vcc", "gnd", "sda", "scl"],
+    "LCD1602",
+    { w: 87, d: 32 },
+    { x: -41.5, z: 0 },
+    "z",
+  ),
+  "header/lcd-1602-pcf8574": boardModule(
+    ["gnd", "vcc", "sda", "scl"],
+    "LCD1602",
+    { w: 80, d: 36 },
+    { x: -38, z: 0 },
+    "z",
+  ),
+  "header/buzzer-module-active": boardModule(
+    ["vcc", "io", "gnd"],
+    "BUZZER",
+    { w: 32, d: 14 },
+    { x: 14.4, z: 0 },
+    "z",
+  ),
+  "header/buzzer-module-passive": boardModule(
+    ["vcc", "io", "gnd"],
+    "BUZZER",
+    { w: 32, d: 14 },
+    { x: 14.4, z: 0 },
+    "z",
+  ),
+  "header/light-sensor-ldr": boardModule(
+    ["vcc", "gnd", "do"],
+    "LDR",
+    { w: 32, d: 14 },
+    { x: 14.4, z: 0 },
+    "z",
+  ),
   // A 12 mm round buzzer with its leads 7.6 mm apart, the positive one marked.
   "generic/buzzer-12mm": {
     pads: [tht("pos", -3.8, 1.8, 0.9, "rect"), tht("neg", 3.8, 1.8, 0.9)],

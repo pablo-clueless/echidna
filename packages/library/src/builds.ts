@@ -414,3 +414,34 @@ export const builds: readonly BuildPreset[] = [
     },
   },
 ];
+
+/**
+ * Starter projects on a dev board, each a real thing to build: the board with the modules it needs already plugged
+ * into its headers. They go on a PCB, as any dev-board project does.
+ */
+export const starterProjects: readonly BuildPreset[] = [
+  {
+    id: "pi-alarm-clock",
+    deviceType: "iot",
+    hostId: "raspberry-pi-5",
+    modules: { i2c: "oled-ssd1306", gpio: "buzzer-module-active" },
+  },
+  {
+    id: "pi-shadow-detector",
+    deviceType: "iot",
+    hostId: "raspberry-pi-5",
+    modules: { gpio: "light-sensor-ldr" },
+  },
+  {
+    id: "pi-weather-station",
+    deviceType: "iot",
+    hostId: "raspberry-pi-5",
+    modules: { i2c: "bme280" },
+  },
+  {
+    id: "pi-thermometer",
+    deviceType: "iot",
+    hostId: "raspberry-pi-5",
+    modules: { gpio: "ds18b20" },
+  },
+];

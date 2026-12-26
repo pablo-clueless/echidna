@@ -1,6 +1,6 @@
 import { type ComponentSpec, isHostModule, type PinRef } from "@echidna/core";
+import { builds, partsById, starterProjects } from "@echidna/library";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { builds, partsById } from "@echidna/library";
 import { DEFAULT_AMBIENT } from "@echidna/rules";
 import type { SlotFit } from "@echidna/rules";
 import { create } from "zustand";
@@ -23,10 +23,17 @@ import {
   foundationsFor,
   foundationForDevice,
 } from "@/lib/project/foundation";
-import { BOARD, clampBoardSize, clampToBoard, freeBoardSpot } from "@/lib/board/placement";
+import {
+  BOARD,
+  clampBoardSize,
+  clampToBoard,
+  freeBoardSpot,
+  roomOnBoard,
+} from "@/lib/board/placement";
 import { seatOf, seatPlacement, slotConnections, slotOptions } from "@/lib/project/slots";
 import { arrangeLayers, hostLayers, placedBounds } from "@/lib/schematic/layers";
 import { moduleBounds, nextRotation } from "@/lib/schematic/symbols";
+import { deviceBuilding, partOffered } from "@/lib/features";
 import { regulatorExample } from "@/lib/project/example";
 import { footprints } from "@/lib/board/footprints";
 
@@ -84,7 +91,8 @@ type ProjectActions = {
   /**
    * Adds a part to the project, if it belongs on the project's foundation. The first part into an empty project sets
    * the foundation, such as a laptop chassis for a laptop mainboard.
-   * @returns The new part's ID, or `null` if the part does not exist or does not fit the foundation.
+   * @returns The new part's ID, or `null` if the part does not exist, does not fit the foundation, or is a device
+   * module while device building is off.
    */
   addComponent: (specId: string, at: Pick<SchematicPlacement, "x" | "y">) => string | null;
   removeComponent: (id: string) => void;
@@ -118,7 +126,10 @@ type ProjectActions = {
   swapInSlots: (id: string, specId: string) => void;
   /** Starts a new project from a host board, such as a Raspberry Pi, with nothing plugged in. */
   loadPreset: (hostSpecId: string) => void;
-  /** Starts a new project from a reference build, such as the gaming desktop, with every module plugged in. */
+  /**
+   * Starts a new project from a reference build, such as the gaming desktop, or a starter project, such as the
+   * Raspberry Pi alarm clock, with every module plugged in.
+   */
   loadBuild: (buildId: string) => void;
   /** Lays out everything plugged into each host in layers beside it in the schematic, as plugging it in does. */
   arrangeSchematic: () => void;
@@ -153,6 +164,14 @@ const withoutSlot = (
   return { slots, wires: s.wires.filter((w) => !placed.wireIds.includes(w.id)) };
 };
 
+/** Every part on the board with its footprint. */
+const placedFootprints = (project: Pick<ProjectData, "components" | "board">) =>
+  project.components.flatMap((c) => {
+    const at = project.board[c.id];
+    const footprint = footprints[partsById.get(c.specId)?.footprintId ?? ""];
+    return at && footprint ? [{ at, footprint }] : [];
+  });
+
 /** Where a new part lands on the board: clear of every placed part's courtyard. */
 const boardSpotFor = (
   footprintId: string,
@@ -160,12 +179,32 @@ const boardSpotFor = (
 ) => {
   const footprint = footprints[footprintId];
   if (!footprint) return { x: 0, z: 0 };
-  const placed = project.components.flatMap((c) => {
-    const at = project.board[c.id];
-    const placedFootprint = footprints[partsById.get(c.specId)?.footprintId ?? ""];
-    return at && placedFootprint ? [{ at, footprint: placedFootprint }] : [];
-  });
-  return freeBoardSpot(footprint, placed, project.boardSize);
+  return freeBoardSpot(footprint, placedFootprints(project), project.boardSize);
+};
+
+/**
+ * The board with a new part on it. A PCB the part doesn't fit on grows to make room, moving the parts already there
+ * with it; a chassis keeps its size.
+ */
+const withPart = (
+  s: ProjectData,
+  id: string,
+  spec: ComponentSpec,
+): Pick<ProjectData, "board" | "boardSize"> => {
+  const footprint = footprints[spec.footprintId];
+  if (s.foundation !== "pcb" || !footprint)
+    return {
+      board: { ...s.board, [id]: { ...landingSpot(spec, s), rotation: 0 } },
+      boardSize: s.boardSize,
+    };
+  const { spot, shift, size } = roomOnBoard(footprint, placedFootprints(s), s.boardSize);
+  const moved = Object.fromEntries(
+    Object.entries(s.board).map(([part, at]) => [
+      part,
+      { ...at, x: at.x + shift.x, z: at.z + shift.z },
+    ]),
+  );
+  return { board: { ...moved, [id]: { ...spot, rotation: 0 } }, boardSize: size };
 };
 
 /**
@@ -249,7 +288,8 @@ export const useProjectStore = create<ProjectState>()(
 
       addComponent: (specId, at) => {
         const spec = partsById.get(specId);
-        if (!spec || !acceptsPart(get(), spec)) return null;
+        // Device modules stay out while device building is off.
+        if (!spec || !partOffered(spec) || !acceptsPart(get(), spec)) return null;
         const { foundation } = get();
         if (!fitsFoundation(spec, foundation)) {
           const next = foundationsFor(spec)[0] ?? "pcb";
@@ -262,10 +302,7 @@ export const useProjectStore = create<ProjectState>()(
         set((s) => ({
           components: [...s.components, { id, specId }],
           schematic: { ...s.schematic, [id]: { ...at, rotation: 0 } },
-          board:
-            spec.model === "ground"
-              ? s.board
-              : { ...s.board, [id]: { ...landingSpot(spec, s), rotation: 0 } },
+          ...(spec.model === "ground" ? {} : withPart(s, id, spec)),
         }));
         return id;
       },
@@ -440,17 +477,18 @@ export const useProjectStore = create<ProjectState>()(
 
       loadPreset: (hostSpecId) => {
         const spec = partsById.get(hostSpecId);
-        if (!spec?.host) return;
+        if (!spec?.host || !partOffered(spec)) return;
         const foundation = foundationsFor(spec)[0] ?? "pcb";
         set({ ...empty(), foundation, boardSize: sizeOf(foundation) });
         get().addComponent(hostSpecId, { x: 8, y: 6 });
       },
 
       loadBuild: (buildId) => {
-        const build = builds.find((b) => b.id === buildId);
+        const build = [...builds, ...starterProjects].find((b) => b.id === buildId);
         if (!build) return;
-        // A build goes in its device's chassis, never on a PCB.
+        // A device build goes in its chassis; a dev-board project stays on a PCB.
         const foundation = foundationForDevice(build.deviceType);
+        if (foundation !== "pcb" && !deviceBuilding()) return;
         set({ ...empty(), foundation, boardSize: sizeOf(foundation) });
         // In the schematic the host's box sits on the left, top-left on the grid, and plugging each module in lays
         // it out in layers beside it. In the chassis, each module is seated in its slot.

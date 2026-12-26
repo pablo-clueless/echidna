@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "buzzer-module-passive",
+  "name": "Passive buzzer module",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "io",
+      "name": "I/O"
+    },
+    {
+      "id": "gnd",
+      "name": "GND"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "gpio"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 3.3,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Joy-IT KY-006 passive buzzer module specification: operating voltage 3.3 V to 5 V. This part is the three-pin kind with a transistor driver"
+    },
+    "maxVoltage": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Joy-IT KY-006 passive buzzer module specification: operating voltage 3.3 V to 5 V. This part is the three-pin kind with a transistor driver"
+    },
+    "current": {
+      "value": 0.03,
+      "unit": "A",
+      "source": "estimated",
+      "reference": "Third-party figures for passive buzzer modules run from 10 mA to 30 mA while sounding"
+    },
+    "maxInput": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "IO1": "io"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/buzzer-module-passive",
+  "meshUrl": "generic/pin-header"
+}

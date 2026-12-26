@@ -33,6 +33,7 @@ import { LocaleSelect } from "@/components/app/LocaleSelect";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { usePreferencesStore } from "@/stores/preferences";
 import { IconButton } from "@/components/app/IconButton";
+import { SignOut } from "@/components/account/SignOut";
 import { Separator } from "@/components/ui/separator";
 import { useProjectStore } from "@/stores/project";
 import { fabricationZip } from "@/lib/fabrication";
@@ -78,11 +79,12 @@ const ExportItem = ({ title, detail }: { title: string; detail: string }) => (
 type Notice = { text: string; warn: boolean };
 
 type Props = {
+  signedIn?: boolean | undefined;
   libraryOpen?: boolean;
   onToggleLibrary?: () => void;
 };
 
-export const TopBar = ({ libraryOpen, onToggleLibrary }: Props) => {
+export const TopBar = ({ signedIn, libraryOpen, onToggleLibrary }: Props) => {
   const t = useTranslations("Studio");
   const tExport = useTranslations("Studio.export");
   const learnMode = usePreferencesStore((s) => s.learnMode);
@@ -303,23 +305,30 @@ export const TopBar = ({ libraryOpen, onToggleLibrary }: Props) => {
         </DropdownMenu>
         <Tooltip>
           <TooltipTrigger asChild>
+            {/* With no parts there is nothing to solve. It stays focusable, so the tooltip can say why. */}
             <Button
               size="sm"
-              variant={simulating ? "default" : "outline"}
-              aria-pressed={simulating}
-              onClick={() => setSimulating(!simulating)}
-              className="max-md:hidden"
+              variant={simulating && hasComponents ? "default" : "outline"}
+              aria-pressed={simulating && hasComponents}
+              aria-disabled={!hasComponents}
+              onClick={() => {
+                if (hasComponents) setSimulating(!simulating);
+              }}
+              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 max-md:hidden"
             >
               <Play data-icon="inline-start" />
               {t("simulate")}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{simulating ? t("simulateOn") : t("simulateOff")}</TooltipContent>
+          <TooltipContent>
+            {!hasComponents ? t("simulateEmpty") : simulating ? t("simulateOn") : t("simulateOff")}
+          </TooltipContent>
         </Tooltip>
         <Separator orientation="vertical" className="h-5! max-md:hidden" />
         <div className="flex items-center gap-1">
           <LocaleSelect />
           <ThemeToggle />
+          {signedIn && <SignOut />}
         </div>
       </div>
     </header>

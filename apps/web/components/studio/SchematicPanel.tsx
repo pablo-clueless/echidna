@@ -6,11 +6,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
+import { hasStarterProjects, StarterProjects } from "./StarterProjects";
 import { IconButton } from "@/components/app/IconButton";
 import { buildKey, partKey } from "@/lib/messageKeys";
 import { EmptyContent } from "@/components/ui/empty";
 import { useProjectStore } from "@/stores/project";
 import { useStudioStore } from "@/stores/studio";
+import { deviceBuilding } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import { PanelHeader } from "./PanelHeader";
 import { Kbd } from "@/components/ui/kbd";
@@ -26,11 +28,13 @@ const SchematicCanvas = dynamic(
 /** How long the clear button stays armed for its confirming second click, in milliseconds. */
 const CONFIRM_MS = 4000;
 
-/** Dev boards a project can start from. */
-const hosts = parts.filter((p) => p.host && p.kind === "devBoard");
+/** Dev boards a project can start from bare; a Raspberry Pi starts from one of its projects instead. */
+const hosts = parts.filter((p) => p.host && p.kind === "devBoard" && !hasStarterProjects(p.id));
 
-/** The kinds of device with ready-made builds, in the order they are offered. */
-const BUILD_GROUPS = ["desktop", "laptop", "drone", "smartphone", "wearable"] as const;
+/** The kinds of device with ready-made builds, in the order they are offered; none while device building is off. */
+const BUILD_GROUPS = deviceBuilding()
+  ? (["desktop", "laptop", "drone", "smartphone", "wearable"] as const)
+  : [];
 
 export const SchematicPanel = () => {
   const t = useTranslations("Studio.schematic");
@@ -123,6 +127,7 @@ export const SchematicPanel = () => {
                 </Button>
               ))}
             </div>
+            <StarterProjects />
             {/* Ready-made builds, a group per kind of device, so thirty-odd presets stay easy to scan. */}
             {BUILD_GROUPS.map((device) => (
               <div

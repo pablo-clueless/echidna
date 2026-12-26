@@ -1,9 +1,11 @@
 {
   "Metadata": {
-    "description": "Stelle Platinen und Geräte in 3D zusammen, simuliere sie und sieh sofort, ob jedes Bauteil funktionieren wird.",
+    "description": "Stelle Platinen in 3D zusammen, simuliere sie und sieh sofort, ob jedes Bauteil funktionieren wird.",
     "imageAlt": "Die Startseite von Echidna: „Wisse, dass es funktioniert, bevor du es baust.“ neben einem 3D-Entwicklungsboard, bei dem alle Prüfungen bestanden sind."
   },
   "Home": {
+    "joinWaitlist": "Auf die Warteliste",
+    "signIn": "Anmelden",
     "footer": "Echidna befindet sich in einer frühen Entwicklungsphase.",
     "hero": {
       "eyebrow": "Ein 3D-Studio für Platinen und Geräte",
@@ -48,50 +50,49 @@
         "body": "Die abgegebene Wärme passt zum thermischen Budget des Steckplatzes und zur Kühlung drumherum."
       }
     },
-    "devices": {
-      "heading": "Sechs Gerätearten, ein Regelwerk",
-      "lead": "Bilde ein echtes Gerät aus einer Vorlage nach oder beginne mit einer leeren Platine. Jede Art hat ihren eigenen Katalog austauschbarer Bauteile.",
-      "smartphone": {
-        "name": "Smartphones",
-        "examples": "Vorlagen für iPhone und Galaxy"
+    "build": {
+      "heading": "Von einer LED bis zum Raspberry-Pi-Projekt",
+      "lead": "Lade ein fertiges Projekt oder beginne mit einer leeren Platine und ergänze und tausche dann nach und nach Bauteile.",
+      "projects": {
+        "name": "Fertige Projekte",
+        "examples": "Wecker, Schattendetektor und Wetterstation"
       },
-      "desktop": {
-        "name": "Desktop-PCs",
-        "examples": "Einsteiger-, Gaming- und Workstation-Builds"
-      },
-      "laptop": {
-        "name": "Laptops",
-        "examples": "Vorlagen für Ultrabook und Gaming"
-      },
-      "drone": {
-        "name": "Drohnen",
-        "examples": "DJI-Mini-Serie und 5-Zoll-FPV"
-      },
-      "iot": {
+      "boards": {
         "name": "Entwicklungsboards",
         "examples": "Raspberry Pi, ESP32 und Arduino"
       },
-      "wearable": {
-        "name": "Wearables",
-        "examples": "Smartwatch und Fitnessarmband"
+      "sensors": {
+        "name": "Sensoren",
+        "examples": "Temperatur, Licht, Bewegung und Abstand"
+      },
+      "displays": {
+        "name": "Anzeigen und Lichter",
+        "examples": "OLED, LCD, Uhrziffern und LED-Matrix"
+      },
+      "buzzers": {
+        "name": "Summer",
+        "examples": "Aktiv und passiv, und du kannst sie hören"
+      },
+      "circuits": {
+        "name": "Schaltungen",
+        "examples": "LEDs, Widerstände, Transistoren und Schalter"
       }
     },
     "provenance": {
       "heading": "Jede Zahl zeigt, woher sie stammt",
-      "lead": "Werte sind als Datenblatt, Teardown oder Schätzung gekennzeichnet, damit du weißt, wie sehr du einem Urteil trauen kannst. Beruht ein Fehlschlag nur auf Schätzungen, sagt Echidna, dass ein Ausfall wahrscheinlich ist, nicht sicher.",
+      "lead": "Werte sind als Datenblatt oder Schätzung gekennzeichnet, damit du weißt, wie sehr du einem Urteil trauen kannst. Beruht ein Fehlschlag nur auf Schätzungen, sagt Echidna, dass ein Ausfall wahrscheinlich ist, nicht sicher.",
       "datasheet": "Datenblatt",
-      "teardown": "Teardown",
       "estimated": "Schätzung",
       "rows": {
-        "battery": "Akkuenergie",
-        "display": "Displaystrom",
-        "soc": "Spitzenleistung des Prozessors"
+        "display": "Strom des OLED-Displays",
+        "sensor": "Strom des Wettersensors",
+        "buzzer": "Strom des Summers"
       }
     },
     "cta": {
       "heading": "Beginne mit einer leeren Platine",
-      "body": "Das Studio kommt bald. Du wählst ein Bauteil aus der Bibliothek und siehst sein Urteil, während du es platzierst.",
-      "eyebrow": "Demnächst"
+      "body": "Trag dich in die Warteliste ein. Sobald du eingeladen bist, wählst du ein Bauteil aus der Bibliothek und siehst sein Urteil, während du es platzierst.",
+      "eyebrow": "Fang an zu bauen"
     },
     "assembly": {
       "label": "Entwicklungsboard mit allen Bauteilen an ihrem Platz; ein Druck auf den Einschaltknopf lässt jedes Bauteil nacheinander aufleuchten, sobald der Strom es erreicht",
@@ -119,15 +120,16 @@
       "lead": "Jeder Tausch wird in dem Moment geprüft, in dem du ihn machst. Probier es hier mit der einfachsten Schaltung, die es gibt."
     },
     "sections": {
+      "label": "Auf dieser Seite",
       "swap": "Ausprobieren",
       "checks": "Urteile",
-      "devices": "Geräte",
+      "build": "Bauen",
       "provenance": "Daten"
     },
     "stats": {
-      "devices": {
-        "label": "Gerätearten",
-        "body": "Smartphones, PCs, Laptops, Drohnen, Entwicklungsboards und Wearables."
+      "parts": {
+        "label": "Bauteile zum Bauen",
+        "body": "Entwicklungsboards, Sensoren, Anzeigen, Summer und die üblichen Bauteile drumherum."
       },
       "checks": {
         "label": "Prüfungen pro Bauteil",
@@ -135,7 +137,7 @@
       },
       "sources": {
         "label": "Datenquellen",
-        "body": "Jeder Wert ist als Datenblatt, Teardown oder Schätzung gekennzeichnet."
+        "body": "Jeder Wert ist als Datenblatt oder Schätzung gekennzeichnet."
       },
       "languages": {
         "label": "Sprachen",
@@ -145,8 +147,78 @@
     "languages": {
       "heading": "Spricht deine Sprache",
       "lead": "Jede Beschriftung, jedes Urteil und jede Erklärung, in sieben Sprachen."
+    }
+  },
+  "Errors": {
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "body": "Unter dieser Adresse gibt es nichts. Der Link ist vielleicht veraltet oder falsch geschrieben.",
+      "home": "Zur Startseite"
     },
-    "comingSoon": "Demnächst"
+    "crashed": {
+      "title": "Etwas ist schiefgelaufen",
+      "body": "Auf der Seite ist ein unerwarteter Fehler aufgetreten. Dein Projekt ist in diesem Browser gespeichert. Versuche es erneut oder lade die Seite neu, wenn es wieder passiert.",
+      "retry": "Erneut versuchen"
+    }
+  },
+  "Forms": {
+    "email": "Gib eine gültige E-Mail-Adresse ein.",
+    "limited": "Zu viele Versuche. Warte eine Weile und versuche es erneut.",
+    "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+  },
+  "Waitlist": {
+    "title": "Auf die Warteliste",
+    "body": "Echidna ist derzeit nur mit Einladung zugänglich. Hinterlasse deine E-Mail-Adresse, und wir schreiben dir, wenn du an der Reihe bist.",
+    "email": "E-Mail",
+    "note": "Was möchtest du bauen? (optional)",
+    "submit": "Auf die Warteliste",
+    "sentTitle": "Schau in dein Postfach",
+    "sentBody": "Falls diese Adresse noch nicht auf der Liste steht, haben wir ihr einen Bestätigungslink geschickt. Der Link gilt 48 Stunden.",
+    "privacy": "Wir nutzen deine E-Mail-Adresse nur für die Warteliste, deine Einladung und die Anmeldung. Jede E-Mail enthält einen Link zum Löschen deiner Daten.",
+    "invited": "Schon eingeladen?",
+    "confirm": {
+      "title": "E-Mail bestätigen",
+      "body": "Klicke auf die Schaltfläche, um deinen Platz auf der Warteliste einzunehmen.",
+      "button": "E-Mail bestätigen",
+      "done": "Du stehst auf der Liste. Wir schreiben dir, wenn du an der Reihe bist.",
+      "invalid": "Dieser Link ist abgelaufen oder wurde schon benutzt. Falls du noch nicht bestätigt hast, trag dich erneut ein, um einen neuen zu bekommen."
+    },
+    "leave": {
+      "title": "Meine Daten löschen",
+      "body": "Damit werden deine E-Mail-Adresse, dein Platz auf der Liste und dein Konto bei Echidna gelöscht. Das lässt sich nicht rückgängig machen.",
+      "button": "Meine Daten löschen",
+      "done": "Deine Daten wurden gelöscht.",
+      "invalid": "Dieser Link ist ungültig."
+    }
+  },
+  "SignIn": {
+    "title": "Anmelden",
+    "body": "Wir schicken dir einen Link per E-Mail. Du brauchst kein Passwort.",
+    "submit": "Link per E-Mail senden",
+    "sentTitle": "Schau in dein Postfach",
+    "sentBody": "Falls diese Adresse eingeladen wurde, ist ein Anmeldelink unterwegs. Der Link gilt 15 Minuten.",
+    "expired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.",
+    "confirmTitle": "Bei Echidna anmelden",
+    "confirmButton": "Anmelden",
+    "notInvited": "Noch nicht eingeladen?"
+  },
+  "Emails": {
+    "confirm": {
+      "subject": "Bestätige deinen Platz auf der Echidna-Warteliste",
+      "body": "Bestätige deine E-Mail-Adresse, um auf die Echidna-Warteliste zu kommen. Der Link gilt 48 Stunden. Falls du das nicht angefordert hast, ignoriere diese E-Mail.",
+      "button": "E-Mail bestätigen"
+    },
+    "invite": {
+      "subject": "Du bist zu Echidna eingeladen",
+      "body": "Du bist an der Reihe. Melde dich mit dieser E-Mail-Adresse an, um das Echidna-Studio zu öffnen.",
+      "button": "Anmelden"
+    },
+    "signIn": {
+      "subject": "Dein Anmeldelink für Echidna",
+      "body": "Mit diesem Link meldest du dich bei Echidna an. Er funktioniert einmal und gilt 15 Minuten. Falls du ihn nicht angefordert hast, ignoriere diese E-Mail.",
+      "button": "Anmelden"
+    },
+    "leave": "Meine Daten löschen"
   },
   "Preferences": {
     "language": "Sprache",
@@ -171,7 +243,7 @@
         "passives": "Passive Bauteile",
         "semiconductors": "Halbleiter",
         "devBoards": "Entwicklungsboards",
-        "sensors": "Sensoren",
+        "sensors": "Sensoren und Module",
         "motherboards": "Mainboards",
         "pcParts": "PC-Komponenten",
         "laptops": "Laptop-Mainboards",
@@ -199,7 +271,10 @@
         "orbitRight": "Nach rechts kreisen",
         "tiltUp": "Nach oben kippen",
         "tiltDown": "Nach unten kippen",
-        "turnPart": "Ausgewähltes Bauteil drehen"
+        "turnPart": "Ausgewähltes Bauteil drehen",
+        "sound": "Summerton",
+        "soundOn": "Summerton einschalten",
+        "soundOff": "Summerton ausschalten"
       },
       "overlays": {
         "label": "Überlagerungen",
@@ -229,6 +304,7 @@
       "partLabel": "{id}, {name}",
       "hint": "Von Pin zu Pin ziehen zum Verdrahten · <key>R</key> drehen · <key>Entf</key> löschen · Doppelklick zum Einpassen",
       "startFromBoard": "Mit {board} beginnen",
+      "piProjects": "Raspberry-Pi-Projekte",
       "deviceTypes": {
         "desktop": "Desktop-PCs",
         "laptop": "Laptops",
@@ -290,6 +366,47 @@
       "parameters": "Parameter",
       "liveValues": "Live-Werte",
       "ratings": "Nennwerte",
+      "screen": {
+        "title": "Bildschirm",
+        "off": "Bildschirm ist aus",
+        "caption": "Eine Vorschau: die aktuelle Uhrzeit und die Umgebungstemperatur dieses Projekts, wenn ein Temperatursensor am selben Board steckt. Was der Bildschirm wirklich zeigt, bestimmt dein Programm.",
+        "paused": "Aus: Die Simulation ist pausiert.",
+        "unpowered": "Aus: keine Versorgung. Stecke ihn an eine Stiftleiste eines Boards.",
+        "low": "Aus: {voltage} liegt unter den benötigten {min}.",
+        "high": "Aus: {voltage} liegt über dem Grenzwert von {max}."
+      },
+      "buzzer": {
+        "title": "Ton",
+        "paused": "Stumm: Die Simulation ist pausiert.",
+        "steady": "Tönt mit {frequency}, solange er versorgt wird.",
+        "beeping": "Piept mit {frequency}, so wie das erzeugte Programm ihn ansteuert.",
+        "unpowered": "Stumm: Er bekommt nicht die nötige Versorgung.",
+        "mute": "Stummschalten",
+        "unmute": "Ton einschalten"
+      },
+      "laws": {
+        "title": "Schaltungsgesetze",
+        "ohm": {
+          "name": "Ohmsches Gesetz",
+          "explain": "Die Spannung über einem Widerstand ist der Strom durch ihn mal sein Widerstandswert."
+        },
+        "power": {
+          "name": "Leistungsgesetz",
+          "explain": "Die Leistung eines Bauteils ist die Spannung über ihm mal der Strom, der durch das Bauteil fließt."
+        },
+        "kcl": {
+          "name": "Kirchhoffsche Knotenregel (KCL)",
+          "explain": "Der Strom, der in einen Knoten hineinfließt, ist gleich dem Strom, der aus ihm herausfließt.",
+          "into": "Hinein von {part}",
+          "out": "Hinaus zu {part}",
+          "idle": "Durch diesen Knoten fließt kein Strom."
+        },
+        "kvl": {
+          "name": "Kirchhoffsche Maschenregel (KVL)",
+          "explain": "Entlang einer geschlossenen Masche ergeben Spannungsanstiege und -abfälle zusammen null.",
+          "none": "Dieses Bauteil liegt noch in keiner geschlossenen Masche."
+        }
+      },
       "pinVoltage": "Spannung an {pin}",
       "current": "Strom",
       "power": "Verlustleistung",
@@ -361,6 +478,7 @@
         "internal": "Beim Lösen ist etwas schiefgelaufen. Versuch die Änderung erneut."
       }
     },
+    "simulateEmpty": "Noch nichts zu simulieren. Füge zuerst ein Bauteil hinzu.",
     "simulateOn": "Live: Jede Änderung wird gelöst und geprüft. Zum Pausieren auswählen.",
     "simulateOff": "Pausiert. Auswählen, um Änderungen live zu lösen und zu prüfen.",
     "params": {
@@ -569,6 +687,7 @@
         "railCurrent": "Würde insgesamt {actual} aus der {rail}-Schiene ziehen, die {limit} liefert.",
         "logicIntoHost": "Seine Ausgänge erreichen {actual}, aber die Pins des Boards vertragen höchstens {limit}.",
         "logicIntoPart": "Das Board treibt seine Pins auf {actual}, aber die Pins dieses Bauteils vertragen höchstens {limit}.",
+        "logicThreshold": "Das Board treibt seine Pins auf {actual}, knapp unter den {limit}, die dieses Bauteil sicher als High erkennt. Oft funktioniert es trotzdem; ein Pegelwandler macht es zuverlässig.",
         "thermal": "Gibt {actual} ab, aber der Anschluss erlaubt {limit}.",
         "psuBudget": "Das System zieht bis zu {actual}; das Netzteil ist für {limit} ausgelegt.",
         "powerConnectors": "Braucht {actual} × {connector}; das Netzteil hat {limit}.",
@@ -714,7 +833,8 @@
         "format": "Das ist keine Echidna-Projektdatei.",
         "version": "Diese Projektdatei stammt aus einer anderen Version von Echidna.",
         "invalid": "Die Projektdatei hat einen ungültigen Wert bei {path}.",
-        "parts": "Das Projekt verwendet Bauteile, die diese Version von Echidna nicht hat: {parts}."
+        "parts": "Das Projekt verwendet Bauteile, die diese Version von Echidna nicht hat: {parts}.",
+        "devices": "Dieses Projekt ist ein Geräteaufbau, und der ist noch nicht verfügbar."
       }
     },
     "ai-assistant": {
@@ -796,7 +916,8 @@
       "title": "Seitenleiste",
       "library": "Bauteile",
       "assistant": "KI-Assistent"
-    }
+    },
+    "signOut": "Abmelden"
   },
   "Parts": {
     "dc-supply": {
@@ -892,6 +1013,42 @@
     "ds18b20": {
       "name": "Temperatursensor DS18B20",
       "summary": "Temperatur über 1-Wire"
+    },
+    "led-display-tm1637": {
+      "name": "TM1637-LED-Anzeige, 4-stellig",
+      "summary": "Vier 7-Segment-Ziffern mit Uhr-Doppelpunkt"
+    },
+    "lcd-1602-i2c": {
+      "name": "LCD1602-Display, 3,3 V / 5 V",
+      "summary": "16 × 2 Zeichen über I²C; läuft an 3,3 V"
+    },
+    "lcd-1602-pcf8574": {
+      "name": "LCD1602 mit PCF8574-Adapter",
+      "summary": "16 × 2 Zeichen über I²C; nur 5 V"
+    },
+    "led-matrix-max7219": {
+      "name": "MAX7219-LED-Matrix 8 × 8",
+      "summary": "Rote 8 × 8 Punkte; 5 V, drei Signalpins"
+    },
+    "rgb-led-apa102": {
+      "name": "APA102-RGB-LED-Modul",
+      "summary": "Eine LED in jeder Farbe; 5 V, zwei Signalpins"
+    },
+    "buzzer-module-passive": {
+      "name": "Passives Summermodul",
+      "summary": "Spielt die Töne, die dein Programm erzeugt; 3,3 V oder 5 V"
+    },
+    "oled-ssd1306": {
+      "name": "SSD1306-OLED-Display",
+      "summary": "Bildschirm mit 128 × 64 Pixeln über I²C"
+    },
+    "buzzer-module-active": {
+      "name": "Aktives Summermodul",
+      "summary": "Piept, wenn sein Pin angesteuert wird; 3,3 V oder 5 V"
+    },
+    "light-sensor-ldr": {
+      "name": "Lichtsensormodul (LDR)",
+      "summary": "Unterscheidet Licht und Schatten an einem Pin"
     },
     "b650-atx": {
       "name": "ATX-Mainboard B650 (AM5)",
@@ -1652,6 +1809,18 @@
     }
   },
   "Builds": {
+    "pi-alarm-clock": {
+      "name": "Wecker mit Digitalanzeige"
+    },
+    "pi-shadow-detector": {
+      "name": "Schattendetektor"
+    },
+    "pi-weather-station": {
+      "name": "Wetterstation"
+    },
+    "pi-thermometer": {
+      "name": "Raumthermometer"
+    },
     "desktop-budget": {
       "name": "Einsteiger-Desktop"
     },

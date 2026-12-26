@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
 
+import { useLocalHost } from "@/lib/gate/useLocalHost";
 import { LibrarySidebar } from "./LibrarySidebar";
 import { AiAssistant } from "./AiAssistant";
 
@@ -11,11 +12,23 @@ const MODES = ["library", "ai-assistant"] as const;
 
 type Mode = (typeof MODES)[number];
 
-/** The studio's left sidebar: the parts library and the AI assistant, one at a time behind tabs. */
+/**
+ * The studio's left sidebar: the parts library and the AI assistant, one at a time behind tabs. The assistant's API only
+ * answers on this machine, so anywhere else the sidebar is just the library.
+ */
 export const Sidebar = () => {
   const t = useTranslations("Studio.sidebar");
   const [mode, setMode] = useState<Mode>("library");
+  const assistant = useLocalHost();
   const label = (m: Mode) => (m === "library" ? t("library") : t("assistant"));
+
+  if (!assistant) {
+    return (
+      <div className="bg-sidebar text-sidebar-foreground flex h-full flex-col">
+        <LibrarySidebar tab="library" />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-sidebar text-sidebar-foreground flex h-full flex-col">

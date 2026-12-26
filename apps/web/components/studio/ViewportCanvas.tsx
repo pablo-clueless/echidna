@@ -3,13 +3,16 @@
 import { Canvas, invalidate, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Environment, Grid, Lightformer } from "@react-three/drei";
+import type { ComponentSpec } from "@echidna/core";
 import { partTemperature } from "@echidna/rules";
 import { partsById } from "@echidna/library";
 import type { Group } from "three";
 
+import { modulePower, screenTemperature } from "@/lib/simulation/screens";
 import { pinCurrentLookup, trackCurrents } from "@/lib/board/currents";
 import { footprints, resistorBands } from "@/lib/board/footprints";
 import { projectCopper, projectDrills } from "@/lib/board/copper";
+import { buzzerPowered, BUZZERS } from "@/lib/simulation/buzzers";
 import { LED_NOMINAL_CURRENT } from "@/lib/simulation/ledState";
 import { paramValue, switchClosed } from "@/lib/project/model";
 import { BOARD, clampToBoard } from "@/lib/board/placement";
@@ -169,6 +172,7 @@ export const ViewportCanvas = () => {
   const select = useStudioStore((s) => s.select);
   const slots = useProjectStore((s) => s.slots);
   const violations = useStudioStore((s) => s.violations);
+  const simulation = useStudioStore((s) => s.simulation);
   const settledCurrents = useStudioStore((s) => s.simulation?.solution?.pinCurrents);
   const settledPower = useStudioStore((s) => s.simulation?.solution?.componentPower);
   const switchOn = useStudioStore((s) => s.switchOn?.outcome);
@@ -242,6 +246,15 @@ export const ViewportCanvas = () => {
     if (issues.some((v) => v.severity === "fail")) return highlights.fail;
     if (issues.some((v) => v.severity === "warn")) return highlights.warn;
     return null;
+  };
+
+  /** Whether a part has the supply it works from. A dev board supplies itself, so it is on whenever the solve ran. */
+  const isPowered = (id: string, spec: ComponentSpec) => {
+    if (!simulation?.solution) return false;
+    const { build, solution } = simulation;
+    if (spec.host) return true;
+    if (BUZZERS[spec.id]) return buzzerPowered(build, solution, spec, id);
+    return modulePower(build, solution, spec, id)?.on === true;
   };
 
   const startDrag = (id: string) => (e: ThreeEvent<PointerEvent>) => {
@@ -369,7 +382,10 @@ export const ViewportCanvas = () => {
             )}
             {spec.host && <HostPopulation spec={spec} boardTop={moduleTop(spec.footprintId)} />}
             <PartMesh
+              specId={spec.id}
               footprintId={spec.footprintId}
+              powered={isPowered(c.id, spec)}
+              celsius={screenTemperature({ components, slots, ambientTemperature: ambient }, c.id)}
               bands={resistance === undefined ? undefined : resistorBands(resistance)}
               marking={
                 outputVoltage === undefined

@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { GATED } from "./e2e/gated";
+
 const PORT = 3100;
 
 export default defineConfig({
@@ -22,10 +24,22 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: process.env.PLAYWRIGHT_CHANNEL || undefined },
     },
   ],
-  webServer: {
-    command: `pnpm start --port ${PORT}`,
-    url: `http://localhost:${PORT}/en`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `pnpm start --port ${PORT}`,
+      url: `http://localhost:${PORT}/en`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      // The studio's own tests need no invitation.
+      env: { STUDIO_ACCESS: "open" },
+    },
+    {
+      // The same build with the waitlist in force, on a database of its own.
+      command: `node scripts/migrate.mjs --create && pnpm start --port ${GATED.port}`,
+      url: `${GATED.env.APP_URL}/en`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: GATED.env,
+    },
+  ],
 });
