@@ -3,10 +3,10 @@
 import { refresh } from "next/cache";
 import * as z from "zod";
 
-import { add, type Decision, decide, type Entry, log, remove } from "@/lib/waitlist/store";
+import { add, log, type Member, remove, setBlocked } from "@/lib/members/store";
 import { requireAdmin, unlockAdmin } from "@/lib/server/admin";
-import { sendInvite } from "@/lib/waitlist/emails";
-import { addInput } from "@/lib/waitlist/input";
+import { sendInvite } from "@/lib/members/emails";
+import { addInput } from "@/lib/members/input";
 import { adminEmail } from "@/lib/server/env";
 import { db } from "@/lib/server/db";
 
@@ -16,7 +16,7 @@ export type ActionResult = { message: string; ok?: boolean } | null;
 const id = z.uuid();
 
 /** Emails an invitation. A failure goes in the log, as the row it would be shown on may be gone. */
-const invite = async (entry: Entry, actor: string): Promise<boolean> => {
+const invite = async (entry: Member, actor: string): Promise<boolean> => {
   try {
     await sendInvite(entry.email, entry.locale, entry.id);
     return true;
@@ -38,29 +38,22 @@ export const unlock = async (_: ActionResult, form: FormData): Promise<ActionRes
   return null;
 };
 
-const setStatus = async (form: FormData, decision: Decision) => {
+const change = async (form: FormData, blocked: boolean) => {
   const actor = await requireAdmin();
-  return { actor, entry: await decide(db(), id.parse(form.get("id")), decision, actor) };
-};
-
-/** Approves someone and emails them their invitation. */
-export const approve = async (_: ActionResult, form: FormData): Promise<ActionResult> => {
-  const { actor, entry } = await setStatus(form, "approved");
-  const sent = !entry || (await invite(entry, actor));
-  refresh();
-  return sent
-    ? null
-    : { message: "Approved, but the invitation email failed. They can sign in already." };
-};
-
-/** Declines someone, or takes their access back. */
-export const decline = async (_: ActionResult, form: FormData): Promise<ActionResult> => {
-  await setStatus(form, "declined");
+  await setBlocked(db(), id.parse(form.get("id")), blocked, actor);
   refresh();
   return null;
 };
 
-/** Lets someone in without the waitlist, and emails them an invitation if asked to. */
+/** Signs someone out and stops them signing in. */
+export const block = async (_: ActionResult, form: FormData): Promise<ActionResult> =>
+  change(form, true);
+
+/** Lets someone blocked sign in again. */
+export const unblock = async (_: ActionResult, form: FormData): Promise<ActionResult> =>
+  change(form, false);
+
+/** Adds someone before they sign up themselves, and emails them an invitation if asked to. */
 export const addUser = async (_: ActionResult, form: FormData): Promise<ActionResult> => {
   const actor = await requireAdmin();
   const input = addInput.safeParse({ email: form.get("email"), locale: form.get("locale") });

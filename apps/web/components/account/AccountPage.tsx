@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/home/SiteHeader";
 
 type Props = { title: string; body: string; children: ReactNode };
 
-/** The page around the waitlist and sign-in forms, under the home page's header. */
+/** The page around the sign-in form, under the home page's header. */
 export const AccountPage = ({ title, body, children }: Props) => (
   <div className="band-paper flex min-h-dvh flex-col">
     <div className="home">

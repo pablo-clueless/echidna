@@ -32,6 +32,7 @@ import { Footprint } from "./viewport/Footprint";
 import { CameraRig } from "./viewport/CameraRig";
 import { TraceGlow } from "./viewport/TraceGlow";
 import { HeatGlow } from "./viewport/HeatGlow";
+import { alarmOf } from "@/lib/codegen/model";
 import { Chassis } from "./viewport/Chassis";
 import { Traces } from "./viewport/Traces";
 import { Board } from "./viewport/Board";
@@ -386,6 +387,7 @@ export const ViewportCanvas = () => {
               footprintId={spec.footprintId}
               powered={isPowered(c.id, spec)}
               celsius={screenTemperature({ components, slots, ambientTemperature: ambient }, c.id)}
+              alarm={alarmOf({ components, slots }, c.id)}
               bands={resistance === undefined ? undefined : resistorBands(resistance)}
               marking={
                 outputVoltage === undefined

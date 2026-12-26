@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 import { adminPage, readQuery, type SearchParams } from "@/components/admin/adminPage";
-import { counts, list, type Status, statuses } from "@/lib/waitlist/store";
-import { EntryTable, STATUS_LABEL } from "@/components/admin/EntryTable";
+import { counts, list, type Status, statuses } from "@/lib/members/store";
+import { AddUserForm } from "@/components/admin/AddUserForm";
 import { SearchForm } from "@/components/admin/SearchForm";
+import { UserTable } from "@/components/admin/UserTable";
 import { Pager } from "@/components/admin/Pager";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -11,13 +12,15 @@ import { db } from "@/lib/server/db";
 import { cn } from "@/lib/utils";
 
 // The back office is in English only: one person uses it.
-export const metadata: Metadata = { title: "Waitlist", robots: { index: false } };
+export const metadata: Metadata = { title: "Users", robots: { index: false } };
+
+const STATUS_LABEL: Record<Status, string> = { active: "Active", blocked: "Blocked" };
 
 type Props = { searchParams: SearchParams };
 
-/** Everyone who joined the waitlist or was added, whatever was decided. */
-const WaitlistAdminPage = ({ searchParams }: Props) =>
-  adminPage("waitlist", async () => {
+/** Everyone who signed up or was added, and a way to add someone. */
+const UsersAdminPage = ({ searchParams }: Props) =>
+  adminPage("users", async () => {
     const { query, search, page } = await readQuery(searchParams);
     const status = statuses.find((s) => s === query.status);
     const [totals, { entries, total }] = await Promise.all([
@@ -32,13 +35,14 @@ const WaitlistAdminPage = ({ searchParams }: Props) =>
     return (
       <>
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">Waitlist</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
           <Button asChild variant="outline" size="sm">
-            <a href="/api/v1/admin/waitlist" download>
+            <a href="/api/v1/admin/users" download>
               Export CSV
             </a>
           </Button>
         </header>
+        <AddUserForm />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Status" className="flex flex-wrap gap-1">
             {([undefined, ...statuses] as const).map((s) => (
@@ -60,7 +64,7 @@ const WaitlistAdminPage = ({ searchParams }: Props) =>
           </nav>
           <SearchForm search={search} hidden={status && { status }} />
         </div>
-        <EntryTable entries={entries} />
+        <UserTable users={entries} />
         <Pager
           pathname="/admin"
           query={{ ...(status && { status }), ...(search && { search }) }}
@@ -71,4 +75,4 @@ const WaitlistAdminPage = ({ searchParams }: Props) =>
     );
   });
 
-export default WaitlistAdminPage;
+export default UsersAdminPage;

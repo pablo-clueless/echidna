@@ -57,3 +57,6 @@ export const shareMetadata = ({
     other: { title, "twitter:url": new URL(url, SITE_URL).toString() },
   };
 };
+
+/** Who built Echidna, credited in the home page's footer. */
+export const AUTHOR = { name: "Samson Okunola", url: "https://github.com/pablo-clueless" };

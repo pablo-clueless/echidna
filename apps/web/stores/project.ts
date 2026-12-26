@@ -501,7 +501,10 @@ export const useProjectStore = create<ProjectState>()(
         if (!hostId) return;
         for (const [slotId, specId] of Object.entries(build.modules)) {
           const id = get().addComponent(specId, { x: 0, y: 0 });
-          if (id) get().plugIn(id, hostId, slotId);
+          if (!id) continue;
+          get().plugIn(id, hostId, slotId);
+          for (const [key, value] of Object.entries(build.params?.[slotId] ?? {}))
+            get().setParam(id, key, value);
         }
       },
 

@@ -4,9 +4,9 @@
     "imageAlt": "Die Startseite von Echidna: „Wisse, dass es funktioniert, bevor du es baust.“ neben einem 3D-Entwicklungsboard, bei dem alle Prüfungen bestanden sind."
   },
   "Home": {
-    "joinWaitlist": "Auf die Warteliste",
-    "signIn": "Anmelden",
+    "openStudio": "Studio öffnen",
     "footer": "Echidna befindet sich in einer frühen Entwicklungsphase.",
+    "builtBy": "Entworfen und entwickelt von <author></author>",
     "hero": {
       "eyebrow": "Ein 3D-Studio für Platinen und Geräte",
       "titleTop": "Wisse, dass es <mark>funktioniert</mark>,",
@@ -91,7 +91,7 @@
     },
     "cta": {
       "heading": "Beginne mit einer leeren Platine",
-      "body": "Trag dich in die Warteliste ein. Sobald du eingeladen bist, wählst du ein Bauteil aus der Bibliothek und siehst sein Urteil, während du es platzierst.",
+      "body": "Registriere dich mit deiner E-Mail-Adresse, wähle ein Bauteil aus der Bibliothek und sieh sein Urteil, während du es platzierst.",
       "eyebrow": "Fang an zu bauen"
     },
     "assembly": {
@@ -166,51 +166,29 @@
     "limited": "Zu viele Versuche. Warte eine Weile und versuche es erneut.",
     "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
   },
-  "Waitlist": {
-    "title": "Auf die Warteliste",
-    "body": "Echidna ist derzeit nur mit Einladung zugänglich. Hinterlasse deine E-Mail-Adresse, und wir schreiben dir, wenn du an der Reihe bist.",
-    "email": "E-Mail",
-    "note": "Was möchtest du bauen? (optional)",
-    "submit": "Auf die Warteliste",
-    "sentTitle": "Schau in dein Postfach",
-    "sentBody": "Falls diese Adresse noch nicht auf der Liste steht, haben wir ihr einen Bestätigungslink geschickt. Der Link gilt 48 Stunden.",
-    "privacy": "Wir nutzen deine E-Mail-Adresse nur für die Warteliste, deine Einladung und die Anmeldung. Jede E-Mail enthält einen Link zum Löschen deiner Daten.",
-    "invited": "Schon eingeladen?",
-    "confirm": {
-      "title": "E-Mail bestätigen",
-      "body": "Klicke auf die Schaltfläche, um deinen Platz auf der Warteliste einzunehmen.",
-      "button": "E-Mail bestätigen",
-      "done": "Du stehst auf der Liste. Wir schreiben dir, wenn du an der Reihe bist.",
-      "invalid": "Dieser Link ist abgelaufen oder wurde schon benutzt. Falls du noch nicht bestätigt hast, trag dich erneut ein, um einen neuen zu bekommen."
-    },
-    "leave": {
-      "title": "Meine Daten löschen",
-      "body": "Damit werden deine E-Mail-Adresse, dein Platz auf der Liste und dein Konto bei Echidna gelöscht. Das lässt sich nicht rückgängig machen.",
-      "button": "Meine Daten löschen",
-      "done": "Deine Daten wurden gelöscht.",
-      "invalid": "Dieser Link ist ungültig."
-    }
+  "DeleteData": {
+    "title": "Meine Daten löschen",
+    "body": "Damit werden deine E-Mail-Adresse, dein Konto und dein gespeichertes Projekt bei Echidna gelöscht. Das lässt sich nicht rückgängig machen.",
+    "button": "Meine Daten löschen",
+    "done": "Deine Daten wurden gelöscht.",
+    "invalid": "Dieser Link ist ungültig."
   },
   "SignIn": {
-    "title": "Anmelden",
-    "body": "Wir schicken dir einen Link per E-Mail. Du brauchst kein Passwort.",
+    "title": "Anmelden oder registrieren",
+    "body": "Wir schicken dir einen Link per E-Mail. Du brauchst kein Passwort, und wenn du neu bist, erstellt der Link dein Konto.",
     "submit": "Link per E-Mail senden",
     "sentTitle": "Schau in dein Postfach",
-    "sentBody": "Falls diese Adresse eingeladen wurde, ist ein Anmeldelink unterwegs. Der Link gilt 15 Minuten.",
+    "sentBody": "Ein Anmeldelink ist unterwegs. Er gilt 15 Minuten. Falls er nicht ankommt, sieh im Spam-Ordner nach.",
     "expired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.",
     "confirmTitle": "Bei Echidna anmelden",
     "confirmButton": "Anmelden",
-    "notInvited": "Noch nicht eingeladen?"
+    "email": "E-Mail",
+    "privacy": "Wir nutzen deine E-Mail-Adresse nur für die Anmeldung und speichern dein Projekt, damit du später weitermachen kannst. Sobald du ein Konto hast, enthält jede E-Mail einen Link, mit dem du deine Daten löschen kannst."
   },
   "Emails": {
-    "confirm": {
-      "subject": "Bestätige deinen Platz auf der Echidna-Warteliste",
-      "body": "Bestätige deine E-Mail-Adresse, um auf die Echidna-Warteliste zu kommen. Der Link gilt 48 Stunden. Falls du das nicht angefordert hast, ignoriere diese E-Mail.",
-      "button": "E-Mail bestätigen"
-    },
     "invite": {
       "subject": "Du bist zu Echidna eingeladen",
-      "body": "Du bist an der Reihe. Melde dich mit dieser E-Mail-Adresse an, um das Echidna-Studio zu öffnen.",
+      "body": "Du hast jetzt Zugang zu Echidna. Melde dich mit dieser E-Mail-Adresse an, um das Studio zu öffnen.",
       "button": "Anmelden"
     },
     "signIn": {
@@ -218,7 +196,7 @@
       "body": "Mit diesem Link meldest du dich bei Echidna an. Er funktioniert einmal und gilt 15 Minuten. Falls du ihn nicht angefordert hast, ignoriere diese E-Mail.",
       "button": "Anmelden"
     },
-    "leave": "Meine Daten löschen"
+    "delete": "Meine Daten löschen"
   },
   "Preferences": {
     "language": "Sprache",
@@ -381,6 +359,10 @@
         "steady": "Tönt mit {frequency}, solange er versorgt wird.",
         "beeping": "Piept mit {frequency}, so wie das erzeugte Programm ihn ansteuert.",
         "unpowered": "Stumm: Er bekommt nicht die nötige Versorgung.",
+        "alarm": "Weckzeit",
+        "removeAlarm": "Wecker entfernen",
+        "alarmHint": "Ohne Weckzeit piept er ununterbrochen.",
+        "waiting": "Stumm bis {time} Uhr, dann piept er eine Minute lang.",
         "mute": "Stummschalten",
         "unmute": "Ton einschalten"
       },
@@ -463,7 +445,7 @@
       "fails": "{count, plural, one {# Fehlschlag} other {# Fehlschläge}}",
       "warns": "{count, plural, one {# Warnung} other {# Warnungen}}",
       "expand": "Alle Probleme anzeigen",
-      "collapse": "Weniger anzeigen",
+      "close": "Schließen",
       "fail": "Fehlschlag",
       "likelyFail": "Ausfall wahrscheinlich",
       "warn": "Warnung",
@@ -917,7 +899,22 @@
       "library": "Bauteile",
       "assistant": "KI-Assistent"
     },
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "sync": {
+      "loading": "Dein Projekt wird geöffnet",
+      "saving": "Wird gespeichert",
+      "saved": "Gespeichert",
+      "offline": "Noch nicht in deinem Konto gespeichert. Neuer Versuch läuft.",
+      "signedOut": "Du bist abgemeldet. Melde dich wieder an, um in deinem Konto zu speichern.",
+      "failed": "Dieses Projekt konnte nicht in deinem Konto gespeichert werden. Exportiere es, um eine Kopie zu behalten.",
+      "unreadable": "Dein gespeichertes Projekt braucht eine neuere Version von Echidna. Lade die Seite neu. Änderungen hier werden nicht in deinem Konto gespeichert.",
+      "conflict": {
+        "title": "Welches Projekt möchtest du behalten?",
+        "body": "In deinem Konto liegt ein anderes Projekt, gespeichert am {time}. Das Projekt, das du nicht behältst, wird ersetzt.",
+        "device": "Das auf diesem Gerät behalten",
+        "account": "Das in meinem Konto behalten"
+      }
+    }
   },
   "Parts": {
     "dc-supply": {

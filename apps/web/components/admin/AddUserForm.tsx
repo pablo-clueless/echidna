@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-/** Lets someone in without the waitlist. */
+/** Adds someone before they sign up themselves. */
 export const AddUserForm = () => {
   const [result, submit, pending] = useActionState(addUser, null);
   return (

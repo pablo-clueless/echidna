@@ -8,6 +8,8 @@ export type BuildPreset = {
   hostId: string;
   /** Part ID in each of the host's slots, by slot ID. */
   modules: Record<string, string>;
+  /** Parameters to set on the modules, by slot ID. */
+  params?: Record<string, Record<string, number>>;
   /** For drones: the maker's published flight time, which the hover estimate is checked against. */
   flightTime?: SpecValue;
   /** For phones: the maker's published battery life watching video, which the runtime estimate is checked against. */
@@ -425,6 +427,8 @@ export const starterProjects: readonly BuildPreset[] = [
     deviceType: "iot",
     hostId: "raspberry-pi-5",
     modules: { i2c: "oled-ssd1306", gpio: "buzzer-module-active" },
+    // 07:00, in minutes after midnight.
+    params: { gpio: { alarmTime: 7 * 60 } },
   },
   {
     id: "pi-shadow-detector",

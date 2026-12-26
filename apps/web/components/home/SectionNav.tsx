@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { ArrowLink } from "./ArrowLink";
 import { cn } from "@/lib/utils";
 
 const sections = ["swap", "checks", "build", "provenance"] as const;
@@ -44,10 +43,10 @@ export const SectionNav = () => {
 
   return (
     <div className="band-paper bg-background/95! sticky top-0 z-40 border-y backdrop-blur-md">
-      <div className="mx-auto flex h-12 w-full max-w-[88rem] items-stretch justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-12 w-full max-w-352 items-stretch gap-4 px-4 sm:px-6 lg:px-8">
         <nav
           aria-label={t("sections.label")}
-          className="flex min-w-0 items-stretch gap-6 overflow-x-auto text-sm"
+          className="flex min-w-full items-stretch overflow-x-auto border-x text-sm"
         >
           {sections.map((key) => (
             <a
@@ -55,7 +54,7 @@ export const SectionNav = () => {
               href={`#${key}`}
               aria-current={current === key ? "location" : undefined}
               className={cn(
-                "text-muted-foreground hover:text-foreground! after:bg-signal relative flex shrink-0 items-center no-underline transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:transition-transform after:duration-300",
+                "text-muted-foreground hover:text-foreground! after:bg-signal relative flex flex-1 shrink-0 items-center justify-center border-r uppercase no-underline transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 last:border-r-0",
                 current === key && "text-foreground! after:scale-x-100",
               )}
             >
@@ -63,9 +62,6 @@ export const SectionNav = () => {
             </a>
           ))}
         </nav>
-        <ArrowLink href="/waitlist" size="sm" className="hidden self-center sm:inline-flex">
-          {t("joinWaitlist")}
-        </ArrowLink>
       </div>
     </div>
   );

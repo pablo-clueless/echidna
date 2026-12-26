@@ -1,7 +1,7 @@
 import type { Violation } from "@echidna/core";
 import { describe, expect, it } from "vitest";
 
-import { countIssues, drawerMode, toIssues, verdictKey } from "./model";
+import { countIssues, toIssues, verdictKey } from "./model";
 
 const violation = (
   componentId: string,
@@ -25,18 +25,6 @@ describe("toIssues", () => {
       violation("c", "fail"),
     ]);
     expect(issues.map((v) => v.componentId)).toEqual(["c", "b"]);
-  });
-});
-
-describe("drawerMode", () => {
-  it("is clean with no issues, whatever the expanded flag", () => {
-    expect(drawerMode(0, false)).toBe("clean");
-    expect(drawerMode(0, true)).toBe("clean");
-  });
-
-  it("peeks by default and expands on request", () => {
-    expect(drawerMode(3, false)).toBe("peek");
-    expect(drawerMode(3, true)).toBe("expanded");
   });
 });
 

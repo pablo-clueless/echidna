@@ -4,9 +4,9 @@
     "imageAlt": "Echidna 首页：“先确认能用，再动手搭建。”旁边是一块全部检查均已通过的 3D 开发板。"
   },
   "Home": {
-    "joinWaitlist": "加入等候名单",
-    "signIn": "登录",
+    "openStudio": "打开工作室",
     "footer": "Echidna 仍处于早期开发阶段。",
+    "builtBy": "由 <author></author> 设计并开发",
     "hero": {
       "eyebrow": "面向电路板和设备的 3D 工作室",
       "titleTop": "动手之前，",
@@ -91,7 +91,7 @@
     },
     "cta": {
       "heading": "从空白电路板开始",
-      "body": "加入等候名单。收到邀请后，从元件库中选一个元件，放置时即可看到判定结果。",
+      "body": "用邮箱注册，从元件库中选一个元件，放置时即可看到判定结果。",
       "eyebrow": "开始搭建"
     },
     "assembly": {
@@ -166,51 +166,29 @@
     "limited": "尝试次数过多。请稍后再试。",
     "failed": "出错了。请重试。"
   },
-  "Waitlist": {
-    "title": "加入等候名单",
-    "body": "Echidna 目前仅限受邀用户使用。留下你的邮箱，轮到你时我们会写信通知。",
-    "email": "邮箱",
-    "note": "你想搭建什么？（选填）",
-    "submit": "加入名单",
-    "sentTitle": "请查看收件箱",
-    "sentBody": "如果此邮箱尚未在名单中，我们已向它发送了确认链接。链接 48 小时内有效。",
-    "privacy": "你的邮箱仅用于等候名单、邀请和登录。每封邮件都附有删除你的数据的链接。",
-    "invited": "已经收到邀请？",
-    "confirm": {
-      "title": "确认邮箱",
-      "body": "点击按钮，即可进入等候名单。",
-      "button": "确认我的邮箱",
-      "done": "你已进入名单。轮到你时，我们会发邮件通知。",
-      "invalid": "此链接已过期或已使用。如果你尚未确认，请重新加入以获取新链接。"
-    },
-    "leave": {
-      "title": "删除我的数据",
-      "body": "这会从 Echidna 中删除你的邮箱、名单中的位置以及你的账户。此操作无法撤销。",
-      "button": "删除我的数据",
-      "done": "你的数据已删除。",
-      "invalid": "此链接无效。"
-    }
+  "DeleteData": {
+    "title": "删除我的数据",
+    "body": "这会从 Echidna 中删除你的邮箱、账户和已保存的项目。此操作无法撤销。",
+    "button": "删除我的数据",
+    "done": "你的数据已删除。",
+    "invalid": "此链接无效。"
   },
   "SignIn": {
-    "title": "登录",
-    "body": "我们会通过邮件发送链接给你，无需密码。",
+    "title": "登录或注册",
+    "body": "我们会通过邮件发送链接给你，无需密码。如果你是新用户，该链接会为你创建账户。",
     "submit": "发送链接",
     "sentTitle": "请查看收件箱",
-    "sentBody": "如果此邮箱已受邀，登录链接即将送达。链接 15 分钟内有效。",
+    "sentBody": "登录链接即将送达，15 分钟内有效。如果没有收到，请检查垃圾邮件文件夹。",
     "expired": "该链接已过期或已使用。请重新获取。",
     "confirmTitle": "登录 Echidna",
     "confirmButton": "登录",
-    "notInvited": "还没有收到邀请？"
+    "email": "邮箱",
+    "privacy": "你的邮箱仅用于登录，我们会保存你的项目，方便你回来继续。创建账户后，你收到的每封邮件都附有删除数据的链接。"
   },
   "Emails": {
-    "confirm": {
-      "subject": "确认加入 Echidna 等候名单",
-      "body": "请确认你的邮箱以加入 Echidna 等候名单。链接 48 小时内有效。如果这不是你本人的操作，请忽略此邮件。",
-      "button": "确认我的邮箱"
-    },
     "invite": {
       "subject": "你已受邀使用 Echidna",
-      "body": "轮到你了。使用此邮箱登录，即可打开 Echidna 工作室。",
+      "body": "你现在可以使用 Echidna 了。使用此邮箱登录，即可打开工作室。",
       "button": "登录"
     },
     "signIn": {
@@ -218,7 +196,7 @@
       "body": "使用此链接登录 Echidna。链接仅可使用一次，15 分钟内有效。如果这不是你本人的操作，请忽略此邮件。",
       "button": "登录"
     },
-    "leave": "删除我的数据"
+    "delete": "删除我的数据"
   },
   "Preferences": {
     "language": "语言",
@@ -381,6 +359,10 @@
         "steady": "通电期间以 {frequency} 持续发声。",
         "beeping": "按生成程序的控制，以 {frequency} 间歇鸣响。",
         "unpowered": "静音：未获得所需的供电。",
+        "alarm": "闹钟时间",
+        "removeAlarm": "移除闹钟",
+        "alarmHint": "未设置闹钟时会一直鸣响。",
+        "waiting": "{time} 之前保持静音，之后鸣响一分钟。",
         "mute": "静音",
         "unmute": "取消静音"
       },
@@ -463,7 +445,7 @@
       "fails": "{count, plural, other {# 项失败}}",
       "warns": "{count, plural, other {# 项警告}}",
       "expand": "显示所有问题",
-      "collapse": "收起",
+      "close": "关闭",
       "fail": "失败",
       "likelyFail": "可能失败",
       "warn": "警告",
@@ -917,7 +899,22 @@
       "library": "元件",
       "assistant": "AI 助手"
     },
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "sync": {
+      "loading": "正在打开你的项目",
+      "saving": "正在保存",
+      "saved": "已保存",
+      "offline": "尚未保存到你的账户，正在重试。",
+      "signedOut": "你已退出登录。请重新登录以保存到你的账户。",
+      "failed": "无法将此项目保存到你的账户。请导出以保留副本。",
+      "unreadable": "你保存的项目需要更新版本的 Echidna。请重新加载页面。此处的更改不会保存到你的账户。",
+      "conflict": {
+        "title": "要保留哪个项目？",
+        "body": "你的账户中有另一个项目，保存于 {time}。未保留的项目将被替换。",
+        "device": "保留此设备上的",
+        "account": "保留账户中的"
+      }
+    }
   },
   "Parts": {
     "dc-supply": {

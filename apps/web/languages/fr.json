@@ -4,9 +4,9 @@
     "imageAlt": "La page d’accueil d’Echidna : « Sachez que ça marche avant de le construire. » à côté d’une carte de développement en 3D dont toutes les vérifications sont réussies."
   },
   "Home": {
-    "joinWaitlist": "Rejoindre la liste d’attente",
-    "signIn": "Se connecter",
+    "openStudio": "Ouvrir le studio",
     "footer": "Echidna est en début de développement.",
+    "builtBy": "Conçu et développé par <author></author>",
     "hero": {
       "eyebrow": "Un studio 3D pour circuits imprimés et appareils",
       "titleTop": "Sachez que ça <mark>marche</mark>",
@@ -91,7 +91,7 @@
     },
     "cta": {
       "heading": "Commencez avec une carte vierge",
-      "body": "Rejoignez la liste d’attente et, une fois invité, choisissez un composant dans la bibliothèque et voyez son verdict dès que vous le placez.",
+      "body": "Inscrivez-vous avec votre e-mail, choisissez un composant dans la bibliothèque et voyez son verdict dès que vous le placez.",
       "eyebrow": "Commencer"
     },
     "assembly": {
@@ -166,51 +166,29 @@
     "limited": "Trop de tentatives. Patientez un moment, puis réessayez.",
     "failed": "Un problème est survenu. Réessayez."
   },
-  "Waitlist": {
-    "title": "Rejoindre la liste d’attente",
-    "body": "Echidna est pour l’instant accessible sur invitation. Laissez votre adresse e-mail et nous vous écrirons quand ce sera votre tour.",
-    "email": "E-mail",
-    "note": "Qu’aimeriez-vous construire ? (facultatif)",
-    "submit": "Rejoindre la liste",
-    "sentTitle": "Consultez votre boîte de réception",
-    "sentBody": "Si cette adresse n’est pas encore sur la liste, nous lui avons envoyé un lien de confirmation. Le lien est valable 48 heures.",
-    "privacy": "Nous utilisons votre adresse uniquement pour la liste d’attente, votre invitation et la connexion. Chaque e-mail contient un lien pour supprimer vos données.",
-    "invited": "Déjà invité ?",
-    "confirm": {
-      "title": "Confirmez votre e-mail",
-      "body": "Appuyez sur le bouton pour prendre votre place sur la liste d’attente.",
-      "button": "Confirmer mon e-mail",
-      "done": "Vous êtes sur la liste. Nous vous écrirons quand ce sera votre tour.",
-      "invalid": "Ce lien a expiré ou a déjà été utilisé. Si vous n’avez pas encore confirmé, inscrivez-vous à nouveau pour en recevoir un autre."
-    },
-    "leave": {
-      "title": "Supprimer mes données",
-      "body": "Votre adresse e-mail, votre place sur la liste et votre compte Echidna seront supprimés. Cette action est irréversible.",
-      "button": "Supprimer mes données",
-      "done": "Vos données ont été supprimées.",
-      "invalid": "Ce lien n’est pas valide."
-    }
+  "DeleteData": {
+    "title": "Supprimer mes données",
+    "body": "Votre adresse e-mail, votre compte et votre projet enregistré seront supprimés d’Echidna. Cette action est irréversible.",
+    "button": "Supprimer mes données",
+    "done": "Vos données ont été supprimées.",
+    "invalid": "Ce lien n’est pas valide."
   },
   "SignIn": {
-    "title": "Se connecter",
-    "body": "Nous vous enverrons un lien par e-mail. Aucun mot de passe à retenir.",
+    "title": "Se connecter ou s’inscrire",
+    "body": "Nous vous enverrons un lien par e-mail. Aucun mot de passe à retenir, et si vous êtes nouveau, le lien crée votre compte.",
     "submit": "M’envoyer un lien",
     "sentTitle": "Consultez votre boîte de réception",
-    "sentBody": "Si cette adresse a été invitée, un lien de connexion est en route. Le lien est valable 15 minutes.",
+    "sentBody": "Un lien de connexion est en route. Il est valable 15 minutes. S’il n’arrive pas, vérifiez vos courriers indésirables.",
     "expired": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un autre.",
     "confirmTitle": "Se connecter à Echidna",
     "confirmButton": "Se connecter",
-    "notInvited": "Pas encore invité ?"
+    "email": "E-mail",
+    "privacy": "Nous utilisons votre e-mail uniquement pour la connexion et enregistrons votre projet pour que vous puissiez le retrouver. Une fois votre compte créé, chaque e-mail contient un lien pour supprimer vos données."
   },
   "Emails": {
-    "confirm": {
-      "subject": "Confirmez votre place sur la liste d’attente d’Echidna",
-      "body": "Confirmez votre adresse e-mail pour rejoindre la liste d’attente d’Echidna. Le lien est valable 48 heures. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.",
-      "button": "Confirmer mon e-mail"
-    },
     "invite": {
       "subject": "Vous êtes invité sur Echidna",
-      "body": "C’est votre tour. Connectez-vous avec cette adresse e-mail pour ouvrir le studio Echidna.",
+      "body": "Vous avez maintenant accès à Echidna. Connectez-vous avec cette adresse e-mail pour ouvrir le studio.",
       "button": "Se connecter"
     },
     "signIn": {
@@ -218,7 +196,7 @@
       "body": "Utilisez ce lien pour vous connecter à Echidna. Il fonctionne une seule fois, pendant 15 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail.",
       "button": "Se connecter"
     },
-    "leave": "Supprimer mes données"
+    "delete": "Supprimer mes données"
   },
   "Preferences": {
     "language": "Langue",
@@ -359,6 +337,10 @@
         "steady": "Sonne à {frequency} tant qu’il est alimenté.",
         "beeping": "Bipe à {frequency}, comme le pilote le programme généré.",
         "unpowered": "Muet : il ne reçoit pas l’alimentation nécessaire.",
+        "alarm": "Heure de l’alarme",
+        "removeAlarm": "Supprimer l’alarme",
+        "alarmHint": "Sans alarme, il bipe en permanence.",
+        "waiting": "Muet jusqu’à {time}, puis il bipe pendant une minute.",
         "mute": "Couper le son",
         "unmute": "Activer le son"
       },
@@ -441,7 +423,7 @@
       "fails": "{count, plural, one {# échec} other {# échecs}}",
       "warns": "{count, plural, one {# avertissement} other {# avertissements}}",
       "expand": "Afficher tous les problèmes",
-      "collapse": "Réduire",
+      "close": "Fermer",
       "fail": "Échec",
       "likelyFail": "Échec probable",
       "warn": "Avertissement",
@@ -917,7 +899,22 @@
       "library": "Composants",
       "assistant": "Assistant IA"
     },
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "sync": {
+      "loading": "Ouverture de votre projet",
+      "saving": "Enregistrement",
+      "saved": "Enregistré",
+      "offline": "Pas encore enregistré dans votre compte. Nouvelle tentative en cours.",
+      "signedOut": "Vous êtes déconnecté. Reconnectez-vous pour enregistrer dans votre compte.",
+      "failed": "Ce projet n’a pas pu être enregistré dans votre compte. Exportez-le pour en garder une copie.",
+      "unreadable": "Votre projet enregistré nécessite une version plus récente d’Echidna. Rechargez la page. Les modifications faites ici ne sont pas enregistrées dans votre compte.",
+      "conflict": {
+        "title": "Quel projet voulez-vous garder ?",
+        "body": "Votre compte contient un autre projet, enregistré le {time}. Celui que vous ne gardez pas sera remplacé.",
+        "device": "Garder celui de cet appareil",
+        "account": "Garder celui de mon compte"
+      }
+    }
   },
   "Parts": {
     "dc-supply": {

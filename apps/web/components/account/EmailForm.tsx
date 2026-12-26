@@ -4,8 +4,6 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { type FormResult, postForm } from "./postForm";
-import { Textarea } from "@/components/ui/textarea";
-import { MAX_NOTE } from "@/lib/waitlist/limits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,15 +13,13 @@ type Props = {
   submit: string;
   sentTitle: string;
   sentBody: string;
-  /** Label of the optional note; without it there is no note. */
-  note?: string;
   /** Shown under the form until it is sent. */
   children?: ReactNode;
 };
 
 /** Asks for an email address and says to check the inbox, whether or not the address was known. */
-export const EmailForm = ({ endpoint, submit, sentTitle, sentBody, note, children }: Props) => {
-  const t = useTranslations("Waitlist");
+export const EmailForm = ({ endpoint, submit, sentTitle, sentBody, children }: Props) => {
+  const t = useTranslations("SignIn");
   const tForms = useTranslations("Forms");
   const locale = useLocale();
   const id = useId();
@@ -64,23 +60,10 @@ export const EmailForm = ({ endpoint, submit, sentTitle, sentBody, note, childre
           className="h-10"
         />
       </div>
-      {note && (
-        <>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-note`}>{note}</Label>
-            <Textarea
-              className="h-20 resize-none"
-              id={`${id}-note`}
-              name="note"
-              maxLength={MAX_NOTE}
-            />
-          </div>
-          {/* Out of sight and out of the tab order: only a bot fills it in. */}
-          <div aria-hidden className="absolute left-[-9999px]">
-            <input name="website" tabIndex={-1} autoComplete="off" />
-          </div>
-        </>
-      )}
+      {/* Out of sight and out of the tab order: only a bot fills it in. */}
+      <div aria-hidden className="absolute left-[-9999px]">
+        <input name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       {error && (
         <p id={`${id}-error`} role="alert" className="text-status-fail-text text-sm">
           {error}

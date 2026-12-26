@@ -5,8 +5,10 @@ import { useEffect, useRef } from "react";
 import { buzzerPowered, BUZZERS, buzzerTone } from "@/lib/simulation/buzzers";
 import { BUZZER_TICK } from "@/lib/simulation/useBuzzerTone";
 import { usePreferencesStore } from "@/stores/preferences";
+import { useProjectStore } from "@/stores/project";
 import { BuzzerPlayer } from "@/lib/audio/buzzer";
 import { useStudioStore } from "@/stores/studio";
+import { alarmOf } from "@/lib/codegen/model";
 
 /**
  * Plays every buzzer the simulation powers, whether or not the 3D view is showing. Silent while the simulation is
@@ -45,8 +47,10 @@ export const BuzzerSound = () => {
     player.current?.keepOnly(new Set(live.map((b) => b.id)));
     if (!live.length) return;
     const play = () => {
-      for (const { id, specId } of live)
-        player.current?.set(id, document.hidden ? 0 : buzzerTone(specId, Date.now()));
+      for (const { id, specId } of live) {
+        const alarm = alarmOf(useProjectStore.getState(), id);
+        player.current?.set(id, document.hidden ? 0 : buzzerTone(specId, Date.now(), alarm));
+      }
     };
     play();
     const timer = setInterval(play, BUZZER_TICK);

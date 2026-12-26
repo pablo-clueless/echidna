@@ -1,21 +1,20 @@
-import { ArrowUpRight, History, ListOrdered, Users } from "lucide-react";
+import { ArrowUpRight, History, Users } from "lucide-react";
 
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { LogoMark } from "@/components/home/SiteHeader";
 import { SignOut } from "@/components/account/SignOut";
-import type { Status } from "@/lib/waitlist/store";
+import type { Status } from "@/lib/members/store";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-export type Section = "waitlist" | "users" | "activity";
+export type Section = "users" | "activity";
 
 type Props = { section: Section; email: string; totals: Record<Status, number> };
 
 /** The back office's sections: beside the page on a wide screen, across the top on a narrow one. */
 export const AdminSidebar = ({ section, email, totals }: Props) => {
   const items = [
-    { id: "waitlist", href: "/admin", label: "Waitlist", icon: ListOrdered, count: totals.waiting },
-    { id: "users", href: "/admin/users", label: "Users", icon: Users, count: totals.approved },
+    { id: "users", href: "/admin", label: "Users", icon: Users, count: totals.active },
     { id: "activity", href: "/admin/activity", label: "Activity", icon: History, count: null },
   ] as const;
 

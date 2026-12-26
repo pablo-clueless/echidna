@@ -4,9 +4,9 @@
     "imageAlt": "The Echidna home page: “Know it works before you build it.” beside a 3D development board with all checks passed."
   },
   "Home": {
-    "joinWaitlist": "Join the waitlist",
-    "signIn": "Sign in",
+    "openStudio": "Open Studio",
     "footer": "Echidna is in early development.",
+    "builtBy": "Designed and built by <author></author>",
     "hero": {
       "eyebrow": "A 3D studio for circuit boards and devices",
       "titleTop": "Know it <mark>works</mark>",
@@ -91,7 +91,7 @@
     },
     "cta": {
       "heading": "Start with a blank board",
-      "body": "Join the waitlist, and once you're invited, pick a part from the library and see its verdict as you place it.",
+      "body": "Sign up with your email, pick a part from the library and see its verdict as you place it.",
       "eyebrow": "Start building"
     },
     "assembly": {
@@ -166,51 +166,29 @@
     "limited": "Too many tries. Wait a while and try again.",
     "failed": "Something went wrong. Try again."
   },
-  "Waitlist": {
-    "title": "Join the waitlist",
-    "body": "Echidna is invite-only for now. Leave your email and we'll write to you when it's your turn.",
-    "email": "Email",
-    "note": "What would you like to build? (optional)",
-    "submit": "Join the waitlist",
-    "sentTitle": "Check your inbox",
-    "sentBody": "If this address isn't on the list yet, we've sent it a link to confirm. The link works for 48 hours.",
-    "privacy": "We use your email only for the waitlist, your invitation and signing in. Each email has a link to delete your data.",
-    "invited": "Already invited?",
-    "confirm": {
-      "title": "Confirm your email",
-      "body": "Press the button to take your place on the waitlist.",
-      "button": "Confirm my email",
-      "done": "You're on the list. We'll email you when it's your turn.",
-      "invalid": "This link has expired or was already used. If you haven't confirmed yet, join again to get a new one."
-    },
-    "leave": {
-      "title": "Delete my data",
-      "body": "This removes your email from Echidna, along with your place on the list and your account. It can't be undone.",
-      "button": "Delete my data",
-      "done": "Your data has been deleted.",
-      "invalid": "This link isn't valid."
-    }
+  "DeleteData": {
+    "title": "Delete my data",
+    "body": "This removes your email, your account and your saved project from Echidna. It can't be undone.",
+    "button": "Delete my data",
+    "done": "Your data has been deleted.",
+    "invalid": "This link isn't valid."
   },
   "SignIn": {
-    "title": "Sign in",
-    "body": "We'll email you a link. There's no password to remember.",
+    "title": "Sign in or sign up",
+    "body": "We'll email you a link. There's no password to remember, and if you're new, the link creates your account.",
     "submit": "Email me a link",
     "sentTitle": "Check your inbox",
-    "sentBody": "If this address has been invited, a sign-in link is on its way. The link works for 15 minutes.",
+    "sentBody": "A link to sign in is on its way. It works for 15 minutes. If it doesn't arrive, check your spam folder.",
     "expired": "That link has expired or was already used. Ask for a new one.",
     "confirmTitle": "Sign in to Echidna",
     "confirmButton": "Sign in",
-    "notInvited": "Not invited yet?"
+    "email": "Email",
+    "privacy": "We use your email only for signing in, and save your project so you can come back to it. Each email you get once you have an account has a link to delete your data."
   },
   "Emails": {
-    "confirm": {
-      "subject": "Confirm your place on the Echidna waitlist",
-      "body": "Confirm your email to join the Echidna waitlist. The link works for 48 hours. If you didn't ask for this, ignore this email.",
-      "button": "Confirm my email"
-    },
     "invite": {
       "subject": "You're invited to Echidna",
-      "body": "It's your turn. Sign in with this email address to open the Echidna studio.",
+      "body": "You've been given access to Echidna. Sign in with this email address to open the studio.",
       "button": "Sign in"
     },
     "signIn": {
@@ -218,7 +196,7 @@
       "body": "Use this link to sign in to Echidna. It works once, for 15 minutes. If you didn't ask for it, ignore this email.",
       "button": "Sign in"
     },
-    "leave": "Delete my data"
+    "delete": "Delete my data"
   },
   "Preferences": {
     "language": "Language",
@@ -381,6 +359,10 @@
         "steady": "Sounding at {frequency}, for as long as it is powered.",
         "beeping": "Beeping at {frequency}, as the generated program drives it.",
         "unpowered": "Silent: it doesn’t have the supply it needs.",
+        "alarm": "Alarm time",
+        "removeAlarm": "Remove alarm",
+        "alarmHint": "Without an alarm, it beeps the whole time.",
+        "waiting": "Silent until {time}, then it beeps for a minute.",
         "mute": "Mute",
         "unmute": "Unmute"
       },
@@ -463,7 +445,7 @@
       "fails": "{count, plural, one {# fail} other {# fails}}",
       "warns": "{count, plural, one {# warning} other {# warnings}}",
       "expand": "Show all issues",
-      "collapse": "Show fewer",
+      "close": "Close",
       "fail": "Fail",
       "likelyFail": "Likely to fail",
       "warn": "Warning",
@@ -917,7 +899,22 @@
       "library": "Components",
       "assistant": "AI Assistant"
     },
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "sync": {
+      "loading": "Opening your project",
+      "saving": "Saving",
+      "saved": "Saved",
+      "offline": "Not saved to your account yet. Trying again.",
+      "signedOut": "You're signed out. Sign in again to save to your account.",
+      "failed": "This project couldn't be saved to your account. Export it to keep a copy.",
+      "unreadable": "Your saved project needs a newer version of Echidna. Reload the page. Changes here aren't being saved to your account.",
+      "conflict": {
+        "title": "Which project do you want to keep?",
+        "body": "Your account has a different project, saved {time}. The one you don't keep will be replaced.",
+        "device": "Keep this device's",
+        "account": "Keep my account's"
+      }
+    }
   },
   "Parts": {
     "dc-supply": {

@@ -28,7 +28,7 @@ export const authSecret = (): string => {
 export const adminEmail = (): string => process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
 
 /**
- * Whether the studio skips the invitation check, for developing and testing it without a database. A hosted deployment
+ * Whether the studio skips signing in, for developing and testing it without a database. A hosted deployment
  * never does, whatever its settings say.
  */
 export const studioOpen = (): boolean =>

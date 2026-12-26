@@ -5,26 +5,26 @@ import { useState } from "react";
 
 import { ResizableHandle, ResizablePanel } from "@/components/ui/resizable";
 import { useSimulation } from "@/lib/simulation/useSimulation";
-import { ValidatorDrawer } from "./validator/ValidatorDrawer";
 import { PersistedPanelGroup } from "./PersistedPanelGroup";
 import { CodeOutputPanel } from "./CodeOutputPanel";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { InspectorPanel } from "./InspectorPanel";
 import { SchematicPanel } from "./SchematicPanel";
 import { MobileStudio } from "./MobileStudio";
+import { ViewportPane } from "./ViewportPane";
 import { BuzzerSound } from "./BuzzerSound";
-import { Viewport } from "./Viewport";
+import { ProjectSync } from "./ProjectSync";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
 const CLAMP = { minSize: "20%", maxSize: "80%" } as const;
 
 type Props = {
-  /** Whether someone is signed in, and so can sign out. */
-  signedIn?: boolean | undefined;
+  /** The signed-in person's account, which the project is saved to; none when signing in is skipped. */
+  userId?: string;
 };
 
-const DesktopStudio = ({ signedIn }: Props) => {
+const DesktopStudio = ({ signedIn }: { signedIn: boolean }) => {
   const libraryRef = usePanelRef();
   const [libraryOpen, setLibraryOpen] = useState(true);
 
@@ -53,30 +53,27 @@ const DesktopStudio = ({ signedIn }: Props) => {
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel id="workspace" minSize="50%">
-          <div className="flex h-full flex-col">
-            <PersistedPanelGroup id="workspace" orientation="horizontal" className="min-h-0 flex-1">
-              <ResizablePanel id="viewport" defaultSize="70%" {...CLAMP}>
-                <Viewport />
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel id="right" defaultSize="30%" {...CLAMP}>
-                <PersistedPanelGroup id="right-column" orientation="vertical">
-                  <ResizablePanel id="schematic" defaultSize="40%" {...CLAMP}>
-                    <SchematicPanel />
-                  </ResizablePanel>
-                  <ResizableHandle withHandle />
-                  <ResizablePanel id="inspector" defaultSize="30%" {...CLAMP}>
-                    <InspectorPanel />
-                  </ResizablePanel>
-                  <ResizableHandle withHandle />
-                  <ResizablePanel id="output" defaultSize="30%" minSize="10%" maxSize="80%">
-                    <CodeOutputPanel />
-                  </ResizablePanel>
-                </PersistedPanelGroup>
-              </ResizablePanel>
-            </PersistedPanelGroup>
-            <ValidatorDrawer />
-          </div>
+          <PersistedPanelGroup id="workspace" orientation="horizontal">
+            <ResizablePanel id="viewport" defaultSize="70%" minSize="50%" maxSize="80%">
+              <ViewportPane />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel id="right" defaultSize="30%" {...CLAMP}>
+              <PersistedPanelGroup id="right-column" orientation="vertical">
+                <ResizablePanel id="schematic" defaultSize="40%" {...CLAMP}>
+                  <SchematicPanel />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel id="inspector" defaultSize="30%" {...CLAMP}>
+                  <InspectorPanel />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel id="output" defaultSize="30%" minSize="10%" maxSize="80%">
+                  <CodeOutputPanel />
+                </ResizablePanel>
+              </PersistedPanelGroup>
+            </ResizablePanel>
+          </PersistedPanelGroup>
         </ResizablePanel>
       </PersistedPanelGroup>
     </div>
@@ -86,13 +83,14 @@ const DesktopStudio = ({ signedIn }: Props) => {
 /**
  * Studio layout: resizable panels on wider screens, a full-screen viewport with bottom sheets on phones.
  */
-export const StudioShell = ({ signedIn }: Props) => {
+export const StudioShell = ({ userId }: Props) => {
   useSimulation();
   const wide = useMediaQuery("(min-width: 48rem)", true);
   return (
     <>
       <BuzzerSound />
-      {wide ? <DesktopStudio signedIn={signedIn} /> : <MobileStudio signedIn={signedIn} />}
+      {userId && <ProjectSync userId={userId} />}
+      {wide ? <DesktopStudio signedIn={!!userId} /> : <MobileStudio signedIn={!!userId} />}
     </>
   );
 };

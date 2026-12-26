@@ -9,6 +9,7 @@ import {
 } from "./common";
 import { cDriverCalls, cDrivers, drivenPins, isDriven } from "./drivers";
 import { type FirmwareTarget, ident, type Peripheral } from "./model";
+import { ALARM_FUNCTIONS, alarmCall, hasAlarm } from "./alarm";
 import { piConfigLines, piGpioChip } from "./linux";
 
 /** The constant a driven part's signal pin is defined as, such as `S1_CLK_PIN`. */
@@ -314,6 +315,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
       "",
       ...drivers,
     );
+  if (hasAlarm(t)) helpers.push(...(helpers.length ? [""] : []), ...ALARM_FUNCTIONS.c);
   const calls = cDriverCalls(t, drivenPin);
 
   const setup: string[] = [];
@@ -402,7 +404,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
       case "output":
         loop.push(
-          `gpiod_line_request_set_value(req, ${id}_PIN, on ? GPIOD_LINE_VALUE_ACTIVE : GPIOD_LINE_VALUE_INACTIVE);`,
+          `gpiod_line_request_set_value(req, ${id}_PIN, ${["on", alarmCall(p)].filter(Boolean).join(" && ")} ? GPIOD_LINE_VALUE_ACTIVE : GPIOD_LINE_VALUE_INACTIVE);`,
         );
         break;
       case "input":

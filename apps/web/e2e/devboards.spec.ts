@@ -112,6 +112,8 @@ for (const { locale, messages } of locales) {
       const buzzer = page
         .getByRole("region", { name: s.inspector.title })
         .getByRole("region", { name: s.inspector.buzzer.title });
+      // Without its alarm, it beeps all the time.
+      await buzzer.getByRole("button", { name: s.inspector.buzzer.removeAlarm }).click();
       await expect(buzzer).toContainText(template(s.inspector.buzzer.beeping));
       await expect.poll(tones).toBeGreaterThan(0);
 

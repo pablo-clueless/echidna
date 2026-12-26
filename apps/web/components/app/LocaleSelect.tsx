@@ -2,6 +2,7 @@
 
 import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
+import { Globe } from "lucide-react";
 
 import {
   Select,
@@ -12,8 +13,14 @@ import {
 } from "@/components/ui/select";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { localeNames, routing } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 
-export const LocaleSelect = () => {
+type Props = {
+  /** Shows only a globe on phones, where the language's name wouldn't fit. */
+  compact?: boolean;
+};
+
+export const LocaleSelect = ({ compact = false }: Props) => {
   const t = useTranslations("Preferences");
   const locale = useLocale();
   const router = useRouter();
@@ -30,9 +37,16 @@ export const LocaleSelect = () => {
       <SelectTrigger
         size="sm"
         aria-label={t("language")}
-        className="h-7 min-w-37.5 gap-1 px-2 text-xs"
+        className={cn(
+          "h-7 min-w-37.5 gap-1 px-2 text-xs",
+          compact &&
+            "max-sm:min-w-0 max-sm:border-transparent max-sm:px-1.5 max-sm:[&>svg:last-child]:hidden",
+        )}
       >
-        <SelectValue />
+        {compact && <Globe aria-hidden className="size-4 sm:hidden" />}
+        <span className={cn(compact && "max-sm:sr-only")}>
+          <SelectValue />
+        </span>
       </SelectTrigger>
       <SelectContent align="end" className="w-37.5">
         {routing.locales.map((l) => (

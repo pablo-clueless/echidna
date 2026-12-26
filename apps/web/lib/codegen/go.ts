@@ -9,6 +9,7 @@ import {
 } from "./common";
 import { drivenPins, goDriverCalls, goDrivers, isDriven } from "./drivers";
 import { type FirmwareTarget, ident, type Peripheral } from "./model";
+import { ALARM_FUNCTIONS, alarmCall, hasAlarm } from "./alarm";
 import { piConfigLines } from "./linux";
 
 const TAB = "\t";
@@ -257,6 +258,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
     );
   const drivers = goDrivers(t);
   if (drivers.length) helpers.push(...(helpers.length ? [""] : []), ...drivers);
+  if (hasAlarm(t)) helpers.push(...(helpers.length ? [""] : []), ...ALARM_FUNCTIONS.go);
   const calls = goDriverCalls(t, drivenPin);
   const pin = (v: string, gpioNumber: number, comment: string) => [
     `${v} := gpioreg.ByName("GPIO${gpioNumber}") // ${comment}`,
@@ -325,7 +327,10 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
       case "output":
         setup.push(...pin(v, p.pin.gpio, p.name));
-        loop.push(`${v}.Out(level)`);
+        {
+          const alarm = alarmCall(p, "alarmNow");
+          loop.push(`${v}.Out(level${alarm ? ` && gpio.Level(${alarm})` : ""})`);
+        }
         break;
       case "input":
         setup.push(...pin(v, p.pin.gpio, p.name), `${v}.In(gpio.PullNoChange, gpio.NoEdge)`);

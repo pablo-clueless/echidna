@@ -1,4 +1,4 @@
-import { PAGE_SIZE } from "@/lib/waitlist/store";
+import { PAGE_SIZE } from "@/lib/members/store";
 import { Link } from "@/i18n/navigation";
 
 type Props = { pathname: string; query?: Record<string, string>; page: number; total: number };

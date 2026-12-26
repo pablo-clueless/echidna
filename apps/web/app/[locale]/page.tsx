@@ -18,6 +18,7 @@ import { AssemblyHero } from "@/components/home/assembly/AssemblyHero";
 import { LogoMark, SiteHeader } from "@/components/home/SiteHeader";
 import { VerdictTicker } from "@/components/home/VerdictTicker";
 import { SmoothScroll } from "@/components/home/SmoothScroll";
+import { AUTHOR, shareMetadata, SITE_NAME } from "@/lib/site";
 import { TypeHeading } from "@/components/home/TypeHeading";
 import { SectionNav } from "@/components/home/SectionNav";
 import { PixelField } from "@/components/home/PixelField";
@@ -25,7 +26,6 @@ import { ArrowLink } from "@/components/home/ArrowLink";
 import { LineIcon } from "@/components/home/LineIcon";
 import { SwapDemo } from "@/components/home/SwapDemo";
 import { localeNames, routing } from "@/i18n/routing";
-import { shareMetadata, SITE_NAME } from "@/lib/site";
 import { CountUp } from "@/components/home/CountUp";
 import { Reveal } from "@/components/home/Reveal";
 import { InView } from "@/components/home/InView";
@@ -175,14 +175,14 @@ const HomePage = async () => {
                 <span className="text-sm font-medium">{t("hero.secondary")}</span>
               </a>
               <Link
-                href="/waitlist"
+                href="/studio"
                 className="group/go bg-signal text-signal-foreground! relative col-span-2 flex min-h-44 flex-col justify-between overflow-hidden p-5 no-underline lg:col-span-2 lg:col-start-1 lg:row-start-4"
               >
                 <span className="max-w-56 text-base leading-tight font-semibold tracking-tight">
                   {t("hero.slogan")}
                 </span>
                 <span className="flex items-center gap-2 text-sm font-medium">
-                  {t("joinWaitlist")}
+                  {t("openStudio")}
                   <span
                     aria-hidden
                     className="transition-transform duration-300 group-hover/go:translate-x-1"
@@ -413,7 +413,7 @@ const HomePage = async () => {
             <p className="text-muted-foreground max-w-md text-base leading-relaxed">
               {t("cta.body")}
             </p>
-            <ArrowLink href="/waitlist">{t("joinWaitlist")}</ArrowLink>
+            <ArrowLink href="/studio">{t("openStudio")}</ArrowLink>
           </div>
         </section>
       </main>
@@ -434,6 +434,20 @@ const HomePage = async () => {
               Echidna
             </span>
             <span>{t("footer")}</span>
+            <span>
+              {t.rich("builtBy", {
+                author: () => (
+                  <a
+                    href={AUTHOR.url}
+                    target="_blank"
+                    rel="noreferrer author"
+                    className="text-foreground font-semibold"
+                  >
+                    {AUTHOR.name}
+                  </a>
+                ),
+              })}
+            </span>
           </div>
         </div>
       </footer>

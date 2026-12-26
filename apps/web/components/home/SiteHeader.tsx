@@ -29,27 +29,21 @@ export const SiteHeader = async () => {
       <div className={cn(shell, "flex h-14 items-stretch")}>
         <Link
           href="/"
-          className="bg-signal text-signal-foreground! flex items-center gap-2 px-4 text-sm font-semibold tracking-tight no-underline sm:px-5"
+          className="bg-signal text-signal-foreground! flex items-center gap-2 px-3 text-sm font-semibold tracking-tight no-underline sm:px-5"
         >
           <LogoMark className="size-4" />
           Echidna
         </Link>
 
         <div className="ml-auto flex items-center gap-1">
-          <LocaleSelect />
+          <LocaleSelect compact />
           <ThemeToggle />
-          <Link
-            href="/sign-in"
-            className="hover:text-muted-foreground! text-foreground! ml-2 text-sm font-medium no-underline transition-colors"
-          >
-            {t("signIn")}
-          </Link>
           <ArrowLink
-            href="/waitlist"
+            href="/studio"
             size="sm"
-            className="ml-2 hidden min-w-40 justify-between sm:inline-flex"
+            className="justify-between whitespace-nowrap max-sm:gap-2 max-sm:pl-2 max-sm:text-xs sm:ml-2 sm:min-w-40"
           >
-            {t("joinWaitlist")}
+            {t("openStudio")}
           </ArrowLink>
         </div>
       </div>

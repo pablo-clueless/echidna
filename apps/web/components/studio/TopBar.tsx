@@ -44,6 +44,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { partKey } from "@/lib/messageKeys";
+import { SyncStatus } from "./ProjectSync";
 import { Link } from "@/i18n/navigation";
 
 /** How long a note about an export or an opened file stays, in milliseconds. */
@@ -222,6 +223,7 @@ export const TopBar = ({ signedIn, libraryOpen, onToggleLibrary }: Props) => {
           <CircuitBoard />
           {hostSpecId ? tParts(`${partKey(hostSpecId)}.name`) : t("blankBoard")}
         </Badge>
+        <SyncStatus />
       </div>
 
       <div className="ml-auto flex items-center gap-3">

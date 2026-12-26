@@ -66,6 +66,9 @@ describe("starter projects", () => {
     const target = firmwareTarget(store(), partsById);
     expect(target?.family).toBe("raspberryPi");
     expect(target?.peripherals.map((p) => p.type).sort()).toEqual(["i2c", "output"]);
+    expect(target?.peripherals).toContainEqual(
+      expect.objectContaining({ type: "output", alarm: 7 * 60 }),
+    );
   });
 
   it("writes code that reads the shadow detector's light sensor", () => {
