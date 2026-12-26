@@ -93,8 +93,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `GET /api/v1/healthz`, a Next.js route handler reporting the app as healthy, uncached.
 - Link previews and icons: every page has a canonical URL, language alternates, Open Graph and X (Twitter) cards with the home page hero as the image (alt text in each language), and the Echidna favicon. The site URL defaults to `https://echidna-one.vercel.app` and can be set with `NEXT_PUBLIC_SITE_URL`.
 
+- Circuit laws in the inspector: a selected part shows Ohm's law (resistors), the power law, Kirchhoff's current law at each junction it touches and Kirchhoff's voltage law round the shortest loop through it, each as the formula and then with the circuit's solved numbers. A selected wire shows the current law at its junction. Learn mode adds a one-line explanation of each law.
+
+- Raspberry Pi starter projects on the empty schematic and the empty output panel, in place of "Start from Raspberry Pi 4/5": an alarm clock with a digital face, a shadow detector, a weather station and a room thermometer, each loading a Raspberry Pi 5 with its modules plugged in. A bare Raspberry Pi is still in the library.
+- Modules for them: an SSD1306 OLED display, a TM1637 4-digit LED display, an LCD1602 character display that runs from 3.3 V or 5 V, the common 5 V LCD1602 with a PCF8574 backpack, an active buzzer module and a photoresistor light sensor module. Each value names where it came from: a maker's specification where one was found, and otherwise an estimate with its reference.
+- A live screen in the inspector for a selected display: lit only while the simulation gives it a supply it runs from, saying why when it is dark, and showing the time now, with the project's ambient temperature when a temperature sensor is plugged into the same board.
+- Dev boards, sensors, displays and buzzers look like the real parts in the 3D view, at their real sizes, instead of a bare pin header. Screens light up and show the time while the simulation powers them, status LEDs come on, and the board grows when a part doesn't fit on it.
+- Buzzers are heard: each sounds as the generated program drives it, with a mute button in the 3D view's toolbar and the inspector.
+- Library parts: MAX7219 8 × 8 LED matrix, APA102 RGB LED module and passive buzzer module. Dev boards' GPIO headers have a third signal pin, and a slot check warns when a board's logic level is under what a part is sure to read as high.
+- Generated code drives the TM1637 display, the LED matrix, the RGB LED and the passive buzzer, in each language the board has a toolchain for.
+- Localised pages for addresses that don't exist and for crashes, with a way back.
+- Waitlist: people leave an email address and an optional note, confirm by email, and are told when they are invited. Every email links to deleting their data.
+- Accounts without passwords: invited people sign in with an emailed link that works once, for 15 minutes.
+- Back office at `/en/admin` for the one address in `ADMIN_EMAIL`, behind a code from an authenticator app set up by scanning a QR code: search, approve, decline, revoke, delete and export the waitlist, add people by hand, and see who has access and a log of what was done.
+- Postgres database with SQL migrations (`pnpm --filter @echidna/web db:migrate`), and a `compose.yaml` to run it locally.
+
 ### Changed
 
+- The studio is open only to people who have been invited; everyone else is shown the waitlist.
+- The home page describes what the studio offers today: ready-made projects, dev boards, sensors, displays, buzzers and circuits. Its part count and sample currents come from the library.
+- The home page's section links moved from the header to a bar below the hero that sticks to the top and marks the section being read. Its type is a step smaller.
+- The studio's AI tab shows only on this machine, the only place its API answers.
+- The parts library shows again on phones, where its sheet had been opening empty.
+- Vitest 4, and patched releases of the build and test packages with known vulnerabilities.
+- Next.js 16.4.3 → 16.4.6, which patches the security advisories open against 16.4.3 and stops the build halting on its vulnerability warning.
+- Simulate is unavailable while the project has no parts, and its tooltip says to add one first.
+- The studio is open everywhere, hosted deployments included, and the home page links to it again in place of the "Coming soon" tag. The assistant API stays limited to this machine.
+- Device building (desktops, laptops, drones, phones and wearables) is off for now, leaving circuit building on a PCB with dev boards and sensors. Device parts and ready-made builds are hidden from the library, the starter list and the assistant, and a device build's project file is refused with a note. Building with `NEXT_PUBLIC_DEVICE_BUILDING=1` turns it back on.
 - A part drawn as a box in the schematic, such as a module or host board, is sized by its real size on a compressed (logarithmic) scale: a 3 mm IMU draws small and a 305 mm motherboard large, both still legible. A loaded build lays its modules out in columns about as tall as the host's box, so the view fits it.
 
 - The 3D board's copper is routed properly. Each connection is found by a path search on both layers that keeps 0.25 mm clear of every other net's pads, tracks and vias, of the mounting holes and fiducials, and of the board edge, so tracks no longer cross other nets, run between a regulator's pins or drop a via onto another net's pad. Pads of the same pin, such as a regulator's tab and middle lead, are no longer joined by a track. A connection with no clear path shows as a dashed yellow line instead of copper. While a part is dragged the copper waits, and re-routes when it is dropped.

@@ -32,6 +32,10 @@
     {
       "id": "gpio5",
       "name": "GPIO5"
+    },
+    {
+      "id": "gpio18",
+      "name": "GPIO18"
     }
   ],
   "params": {},
@@ -112,7 +116,8 @@
         "railIds": ["3v3", "5v"],
         "signals": {
           "IO1": "gpio4",
-          "IO2": "gpio5"
+          "IO2": "gpio5",
+          "IO3": "gpio18"
         },
         "logicHigh": {
           "value": 3.3,

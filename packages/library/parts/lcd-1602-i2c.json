@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "lcd-1602-i2c",
+  "name": "LCD1602 character display, I²C, 3.3 V / 5 V",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "gnd",
+      "name": "GND"
+    },
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "sda",
+      "name": "SDA"
+    },
+    {
+      "id": "scl",
+      "name": "SCL"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "i2c"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 3.3,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Waveshare LCD1602 I2C Module specification: operating voltage 3.3 V to 5 V, AiP31068 controller"
+    },
+    "maxVoltage": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Waveshare LCD1602 I2C Module specification: operating voltage 3.3 V to 5 V, AiP31068 controller"
+    },
+    "current": {
+      "value": 0.02,
+      "unit": "A",
+      "source": "estimated",
+      "reference": "Waveshare publishes no current for the module; 20 mA is the most DFRobot gives for its I²C LCD1602 (DFR0557), a module of the same size and supply range"
+    },
+    "maxInput": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "SDA": "sda",
+      "SCL": "scl"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/lcd-1602-i2c",
+  "meshUrl": "generic/pin-header"
+}

@@ -21,14 +21,17 @@ import { useEffect, useMemo } from "react";
 
 import { LED_LIT_CURRENT, LED_NOMINAL_CURRENT } from "@/lib/simulation/ledState";
 import { DEFAULT_LED_COLOUR, ledColours } from "@/lib/parts/ledColours";
+import { BuzzerCan, HeaderModule } from "./HeaderModules";
 import { bandMaterial, materials } from "./materials";
 import { footprints } from "@/lib/board/footprints";
 import { moduleForm } from "./ModuleForms";
 import { PhoneMesh } from "./PhoneMesh";
 import { DroneMesh } from "./DroneMesh";
+import { halo } from "./halo";
 
 /** Generic part bodies in millimetres, y up from the board surface. Sized like the real packages; no brand artwork. */
 type Props = {
+  specId: string;
   footprintId: string;
   /** Resistor colour bands, first to last. */
   bands?: string[] | null | undefined;
@@ -40,6 +43,10 @@ type Props = {
   ledColour?: string | undefined;
   /** Whether a switch is closed. */
   closed?: boolean | undefined;
+  /** Whether a module, dev board or buzzer has the supply it works from, which lights its screen or sounds it. */
+  powered?: boolean | undefined;
+  /** The air temperature a display's program would read, in degrees Celsius. */
+  celsius?: number | undefined;
 };
 
 const v3 = (x: number, y: number, z = 0) => new Vector3(x, y, z);
@@ -326,18 +333,6 @@ const To92 = ({ marking }: { marking?: string | undefined }) => (
   </group>
 );
 
-/** A 12 mm round buzzer standing on the board, the sound hole in its top. */
-const Buzzer = () => (
-  <group>
-    <mesh position={[0, 4.75, 0]} material={materials.epoxy} castShadow>
-      <cylinderGeometry args={[6, 6, 9.5, 40]} />
-    </mesh>
-    <mesh position={[0, 9.51, 0]} rotation={[-Math.PI / 2, 0, 0]} material={materials.cavity}>
-      <circleGeometry args={[1, 20]} />
-    </mesh>
-  </group>
-);
-
 /** A TO-220 standing upright: the moulded body, the metal tab behind it with its mounting hole, and three legs. */
 const To220 = ({ marking }: { marking?: string | undefined }) => (
   <group>
@@ -362,25 +357,6 @@ const To220 = ({ marking }: { marking?: string | undefined }) => (
     ))}
   </group>
 );
-
-/** Soft radial falloff for the light around a lit LED, made once on first use. */
-let haloTexture: CanvasTexture | null = null;
-const halo = () => {
-  if (haloTexture) return haloTexture;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.25, "rgba(255,255,255,0.45)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 128, 128);
-  }
-  haloTexture = new CanvasTexture(canvas);
-  return haloTexture;
-};
 
 /** Below this level the LED reads as off: the same current the inspector reports as dark. */
 const LIT = Math.sqrt(LED_LIT_CURRENT / LED_NOMINAL_CURRENT);
@@ -561,7 +537,6 @@ const Terminal = () => (
   </group>
 );
 
-/** A 2.54 mm pin header: a black plastic strip with a gold pin standing up through it for each pad. */
 /**
  * How tall each module stands above what it sits on, in millimetres, at life size: a graphics card stands 112 mm
  * proud of the board, a tower cooler 155 mm, and the display stands up in the open lid.
@@ -673,32 +648,20 @@ const ModuleBlock = ({ footprintId }: { footprintId: string }) => {
   );
 };
 
-const PinHeader = ({ count }: { count: number }) => (
-  <group>
-    <RoundedBox
-      args={[count * 2.54, 2.5, 2.54]}
-      radius={0.15}
-      smoothness={2}
-      position={[0, 1.25, 0]}
-      material={materials.epoxy}
-      castShadow
-    />
-    {Array.from({ length: count }, (_, i) => (
-      <mesh
-        key={i}
-        position={[(i - (count - 1) / 2) * 2.54, 4.2, 0]}
-        material={materials.gold}
-        castShadow
-      >
-        <boxGeometry args={[0.64, 6, 0.64]} />
-      </mesh>
-    ))}
-  </group>
-);
-
-export const PartMesh = ({ footprintId, bands, marking, glow, ledColour, closed }: Props) => {
+export const PartMesh = ({
+  specId,
+  footprintId,
+  bands,
+  marking,
+  glow,
+  ledColour,
+  closed,
+  powered = false,
+  celsius,
+}: Props) => {
+  if (footprintId === "header/ds18b20") return <To92 marking="18B20" />;
   if (footprintId.startsWith("header/"))
-    return <PinHeader count={footprints[footprintId]?.pads.length ?? 1} />;
+    return <HeaderModule specId={specId} powered={powered} celsius={celsius} />;
   if (footprintId.startsWith("module/")) return <ModuleBlock footprintId={footprintId} />;
   if (footprintId.startsWith("drone/")) return <DroneMesh footprintId={footprintId} />;
   if (footprintId.startsWith("phone/")) return <PhoneMesh footprintId={footprintId} />;
@@ -724,7 +687,7 @@ export const PartMesh = ({ footprintId, bands, marking, glow, ledColour, closed 
     case "generic/to-220-gds":
       return <To220 marking={marking} />;
     case "generic/buzzer-12mm":
-      return <Buzzer />;
+      return <BuzzerCan specId={specId} powered={powered} />;
     default:
       return (
         <RoundedBox

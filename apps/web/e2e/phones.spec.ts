@@ -41,6 +41,8 @@ for (const { locale, messages } of locales) {
   const provenance = [s.provenance.datasheet, s.provenance.teardown, s.provenance.estimated];
 
   test.describe(`phones and wearables (${locale})`, () => {
+    // Device building is off unless the app was built with NEXT_PUBLIC_DEVICE_BUILDING=1.
+    test.skip(process.env.NEXT_PUBLIC_DEVICE_BUILDING !== "1", "device building is off");
     test.beforeEach(async ({ page }) => {
       if (!process.env.E2E_GPU) await page.addInitScript(skipViewport);
       await page.goto(`/${locale}/studio`);

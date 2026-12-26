@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "lcd-1602-pcf8574",
+  "name": "LCD1602 character display with PCF8574 I²C backpack, 5 V",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "gnd",
+      "name": "GND"
+    },
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "sda",
+      "name": "SDA"
+    },
+    {
+      "id": "scl",
+      "name": "SCL"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "i2c"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 4.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "LCD1602 modules with a PCF8574 I²C backpack are specified for a 5 V supply (DFRobot DFR0175, SunFounder I2C LCD1602); ±10 % assumed"
+    },
+    "maxVoltage": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "LCD1602 modules with a PCF8574 I²C backpack are specified for a 5 V supply (DFRobot DFR0175, SunFounder I2C LCD1602); ±10 % assumed"
+    },
+    "current": {
+      "value": 0.025,
+      "unit": "A",
+      "source": "estimated",
+      "reference": "About 25 mA with the backlight on, most of it the backlight through the usual 100 Ω resistor; boards vary, and 14 mA to 25 mA have been reported"
+    },
+    "logicHigh": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "The backpack's pull-up resistors hold SDA and SCL at its 5 V supply"
+    },
+    "maxInput": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "SDA": "sda",
+      "SCL": "scl"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/lcd-1602-pcf8574",
+  "meshUrl": "generic/pin-header"
+}

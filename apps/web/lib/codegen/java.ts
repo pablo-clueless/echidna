@@ -8,22 +8,34 @@ import {
   readingsOf,
   SPEED_OF_SOUND,
 } from "./common";
-import { type FirmwareTarget, ident } from "./model";
+import { drivenPins, isDriven, javaDriverCalls, javaDrivers } from "./drivers";
+import { type FirmwareTarget, ident, type Peripheral } from "./model";
 import { piConfigLines } from "./linux";
 
 /** Java names are camel case: `S1` → `s1`. */
 const local = (id: string) => ident(id).toLowerCase();
 
+/** The variable for a driven part's signal pin, such as `s1Clk`. */
+const drivenPin = (p: Peripheral, signal: string) =>
+  `${local(p.id)}${signal.charAt(0)}${signal.slice(1).toLowerCase()}`;
+
 /** Pi4J 2 on Raspberry Pi OS, with the sensors read through the kernel's drivers in sysfs. */
 const raspberryPi = (t: FirmwareTarget): string => {
   const ps = t.peripherals;
   const has = (type: string) => ps.some((p) => p.type === type);
-  const gpio = ps.some((p) => p.type === "output" || p.type === "input" || p.type === "hcsr04");
+  const gpio = ps.some(
+    (p) => p.type === "output" || p.type === "input" || p.type === "hcsr04" || isDriven(p),
+  );
+  const drivers = javaDrivers(t);
+  const calls = javaDriverCalls(t, drivenPin);
   const sysfs = has("bme280") || has("ds18b20");
   const imports = [
     ...(sysfs
       ? ["import java.io.IOException;", "import java.nio.file.*;", "import java.util.Optional;"]
-      : []),
+      : has("hcsr04")
+        ? ["import java.util.Optional;"]
+        : []),
+    ...(calls.clock ? ["import java.time.LocalTime;"] : []),
     ...(gpio
       ? [
           "import com.pi4j.Pi4J;",
@@ -82,6 +94,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
       "}",
     );
 
+  if (drivers.length) helpers.push(...(helpers.length ? [""] : []), ...drivers);
+
   const setup: string[] = [];
   if (gpio) setup.push("Context pi4j = Pi4J.newAutoContext();");
   if (has("bme280")) setup.push("Optional<String> bme280 = bme280Device();");
@@ -124,6 +138,15 @@ const raspberryPi = (t: FirmwareTarget): string => {
           `    () -> System.out.println("${p.id} error=no-echo"));`,
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin } of drivenPins(p))
+          setup.push(
+            `DigitalOutput ${drivenPin(p, signal)} = pi4j.digitalOutput().create(${pin.gpio}); // ${pin.label}`,
+          );
+        break;
       case "i2c":
         loop.push(`// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -137,6 +160,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
     }
   }
+  setup.push(...calls.setup);
+  loop.push(...calls.loop);
   const blinks = has("output");
   return file([
     ...blockComment(

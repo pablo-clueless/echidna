@@ -2,6 +2,7 @@ import type { ComponentSpec } from "@echidna/core";
 
 import { clampAmbient, type ProjectData, type Rotation } from "@/lib/project/model";
 import { FOUNDATIONS, type Foundation } from "@/lib/project/foundation";
+import { deviceBuilding, partOffered } from "@/lib/features";
 
 /** What a saved project file says it is, so other tools can recognise one. */
 export const PROJECT_FORMAT = "echidna-project";
@@ -43,13 +44,17 @@ export const projectJson = (project: ProjectData, origin: string): string => {
   return `${JSON.stringify(file, null, 2)}\n`;
 };
 
-/** Why a file could not be opened. `parts` lists spec IDs this version of Echidna does not have. */
+/**
+ * Why a file could not be opened. `parts` lists spec IDs this version of Echidna does not have; `devices` is a device
+ * build while device building is off.
+ */
 export type ProjectFileError =
   | { code: "json" }
   | { code: "format" }
   | { code: "version"; version: number }
   | { code: "invalid"; path: string }
-  | { code: "parts"; parts: string[] };
+  | { code: "parts"; parts: string[] }
+  | { code: "devices" };
 
 export type ParsedProject =
   { ok: true; project: ProjectData } | { ok: false; error: ProjectFileError };
@@ -88,11 +93,13 @@ const record = <T>(
  * Everything is copied field by field, so nothing the format does not describe reaches the store.
  * @param text - The file's contents.
  * @param specs - Part lookup by spec ID.
+ * @param devices - Whether device building is on; off refuses a project in a chassis or with device modules.
  * @returns The project, or why it could not be read, with the path of the first bad field.
  */
 export const parseProjectFile = (
   text: string,
   specs: ReadonlyMap<string, ComponentSpec>,
+  devices: boolean = deviceBuilding(),
 ): ParsedProject => {
   let data: unknown;
   try {
@@ -186,6 +193,10 @@ export const parseProjectFile = (
 
     const unknown = [...new Set(components.map((c) => c.specId).filter((id) => !specs.has(id)))];
     if (unknown.length) return { ok: false, error: { code: "parts", parts: unknown } };
+    const deviceBuild =
+      p.foundation !== "pcb" ||
+      components.some((c) => !partOffered(specs.get(c.specId) ?? {}, devices));
+    if (!devices && deviceBuild) return { ok: false, error: { code: "devices" } };
 
     return {
       ok: true,

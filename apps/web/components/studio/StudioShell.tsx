@@ -12,13 +12,19 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { InspectorPanel } from "./InspectorPanel";
 import { SchematicPanel } from "./SchematicPanel";
 import { MobileStudio } from "./MobileStudio";
+import { BuzzerSound } from "./BuzzerSound";
 import { Viewport } from "./Viewport";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
 const CLAMP = { minSize: "20%", maxSize: "80%" } as const;
 
-const DesktopStudio = () => {
+type Props = {
+  /** Whether someone is signed in, and so can sign out. */
+  signedIn?: boolean | undefined;
+};
+
+const DesktopStudio = ({ signedIn }: Props) => {
   const libraryRef = usePanelRef();
   const [libraryOpen, setLibraryOpen] = useState(true);
 
@@ -31,7 +37,7 @@ const DesktopStudio = () => {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <TopBar libraryOpen={libraryOpen} onToggleLibrary={toggleLibrary} />
+      <TopBar signedIn={signedIn} libraryOpen={libraryOpen} onToggleLibrary={toggleLibrary} />
       <PersistedPanelGroup id="studio" orientation="horizontal" className="min-h-0 flex-1">
         <ResizablePanel
           id="library"
@@ -49,11 +55,11 @@ const DesktopStudio = () => {
         <ResizablePanel id="workspace" minSize="50%">
           <div className="flex h-full flex-col">
             <PersistedPanelGroup id="workspace" orientation="horizontal" className="min-h-0 flex-1">
-              <ResizablePanel id="viewport" defaultSize="50%" {...CLAMP}>
+              <ResizablePanel id="viewport" defaultSize="70%" {...CLAMP}>
                 <Viewport />
               </ResizablePanel>
               <ResizableHandle withHandle />
-              <ResizablePanel id="right" defaultSize="50%" {...CLAMP}>
+              <ResizablePanel id="right" defaultSize="30%" {...CLAMP}>
                 <PersistedPanelGroup id="right-column" orientation="vertical">
                   <ResizablePanel id="schematic" defaultSize="40%" {...CLAMP}>
                     <SchematicPanel />
@@ -80,7 +86,13 @@ const DesktopStudio = () => {
 /**
  * Studio layout: resizable panels on wider screens, a full-screen viewport with bottom sheets on phones.
  */
-export const StudioShell = () => {
+export const StudioShell = ({ signedIn }: Props) => {
   useSimulation();
-  return useMediaQuery("(min-width: 48rem)", true) ? <DesktopStudio /> : <MobileStudio />;
+  const wide = useMediaQuery("(min-width: 48rem)", true);
+  return (
+    <>
+      <BuzzerSound />
+      {wide ? <DesktopStudio signedIn={signedIn} /> : <MobileStudio signedIn={signedIn} />}
+    </>
+  );
 };

@@ -1,0 +1,79 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "rgb-led-apa102",
+  "name": "APA102 RGB LED module",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "di",
+      "name": "DI"
+    },
+    {
+      "id": "ci",
+      "name": "CI"
+    },
+    {
+      "id": "gnd",
+      "name": "GND"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "gpio"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 4.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "APA102C LEDs are sold as 5 V parts; the limits are the usual ±10 %, not checked against the maker's datasheet"
+    },
+    "maxVoltage": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "APA102C LEDs are sold as 5 V parts; the limits are the usual ±10 %, not checked against the maker's datasheet"
+    },
+    "current": {
+      "value": 0.06,
+      "unit": "A",
+      "source": "datasheet",
+      "reference": "Pololu, addressable RGB LED panels (APA102C): each LED draws as much as 60 mA with red, green and blue fully on"
+    },
+    "minHigh": {
+      "value": 3.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Taken as 0.7 × the 5 V supply, the usual CMOS input threshold"
+    },
+    "logicHigh": {
+      "value": 0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "The pins wired to the board are all inputs, so the module drives nothing back into it"
+    },
+    "maxInput": {
+      "value": 5.5,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "IO1": "di",
+      "IO2": "ci"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/rgb-led-apa102",
+  "meshUrl": "generic/pin-header"
+}

@@ -27,6 +27,14 @@ const describe = (p: Peripheral, target: FirmwareTarget): string => {
       return `${p.id} ${p.name}: 1-Wire data on ${p.data.label}, with a 4.7 kΩ pull-up to its supply`;
     case "hcsr04":
       return `${p.id} ${p.name}: trigger ${p.trig.label}, echo ${p.echo.label}`;
+    case "tm1637":
+      return `${p.id} ${p.name}: CLK ${p.clk.label}, DIO ${p.dio.label}, showing the time`;
+    case "max7219":
+      return `${p.id} ${p.name}: DIN ${p.din.label}, CS ${p.cs.label}, CLK ${p.clk.label}, showing the time two digits in turn`;
+    case "apa102":
+      return `${p.id} ${p.name}: DI ${p.data.label}, CI ${p.clock.label}, turning red, green and blue`;
+    case "tone":
+      return `${p.id} ${p.name}: I/O ${p.pin.label}, beeping each time round the loop`;
     case "i2c":
       return `${p.id} ${p.name}: on the I2C bus, with no driver here; add one for its address`;
     case "output":
@@ -103,6 +111,10 @@ export const readingsOf = (p: Peripheral): [string, string][] => {
       return [["level", "0 or 1"]];
     case "output":
     case "i2c":
+    case "tm1637":
+    case "max7219":
+    case "apa102":
+    case "tone":
       return [];
   }
 };

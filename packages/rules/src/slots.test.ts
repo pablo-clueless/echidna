@@ -26,6 +26,16 @@ describe("checkSlotFit", () => {
     expect(fit.checks.every((c) => c.severity === "pass")).toBe(true);
   });
 
+  it("warns, without blocking, when the board's high is under what the part is sure to read as high", () => {
+    const fit = verdicts("raspberry-pi-5", "gpio", "led-matrix-max7219");
+    expect(fit.by.logicThreshold).toMatchObject({ severity: "warn", actual: 3.3, limit: 3.5 });
+    expect(
+      verdicts("arduino-uno-r4", "gpio", "led-matrix-max7219").by.logicThreshold,
+    ).toMatchObject({
+      severity: "pass",
+    });
+  });
+
   it("blocks a 5 V ultrasonic sensor on a Raspberry Pi: its echo would drive 5 V into a 3.3 V pin", () => {
     const fit = verdicts("raspberry-pi-4", "gpio", "hc-sr04");
     expect(fit.fits).toBe(false);

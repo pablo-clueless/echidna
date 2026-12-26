@@ -7,8 +7,12 @@ import {
   indent,
   SPEED_OF_SOUND,
 } from "./common";
-import { type FirmwareTarget, ident } from "./model";
+import { cDriverCalls, cDrivers, drivenPins, isDriven } from "./drivers";
+import { type FirmwareTarget, ident, type Peripheral } from "./model";
 import { piConfigLines, piGpioChip } from "./linux";
+
+/** The constant a driven part's signal pin is defined as, such as `S1_CLK_PIN`. */
+const drivenPin = (p: Peripheral, signal: string) => `${ident(p.id)}_${signal}_PIN`;
 
 /** ESP-IDF with esp-idf-lib's drivers, which are C. */
 const esp32 = (t: FirmwareTarget): string => {
@@ -23,6 +27,7 @@ const esp32 = (t: FirmwareTarget): string => {
     '#include "freertos/task.h"',
     '#include "driver/gpio.h"',
     '#include "esp_err.h"',
+    ...(ps.some(isDriven) ? ['#include "esp_rom_sys.h"', '#include "esp_timer.h"'] : []),
     ...(has("bme280") ? ["", "#include <i2cdev.h>", "#include <bmp280.h>"] : []),
     ...(has("ds18b20") ? ["#include <ds18x20.h>"] : []),
     ...(has("hcsr04") ? ["#include <ultrasonic.h>"] : []),
@@ -97,6 +102,21 @@ const esp32 = (t: FirmwareTarget): string => {
           "}",
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin } of drivenPins(p)) {
+          defines.push(
+            `#define ${id}_${signal}_PIN GPIO_NUM_${pin.gpio} /* ${pin.label}: ${p.id} ${signal} */`,
+          );
+          setup.push(
+            "",
+            `gpio_reset_pin(${id}_${signal}_PIN);`,
+            `gpio_set_direction(${id}_${signal}_PIN, GPIO_MODE_OUTPUT);`,
+          );
+        }
+        break;
       case "i2c":
         setup.push("", `/* ${p.id} ${p.name}: on the I2C bus, with no driver here. */`);
         break;
@@ -120,6 +140,22 @@ const esp32 = (t: FirmwareTarget): string => {
         break;
     }
   }
+  const drivers = cDrivers(
+    t,
+    {
+      write: "gpio_set_level((gpio_num_t)pin, high);",
+      wait: ["esp_rom_delay_us(us);"],
+      clock: [
+        "const int s = (int)(esp_timer_get_time() / 1000000);",
+        "*left = s / 60 % 100;",
+        "*right = *second = s % 60;",
+      ],
+    },
+    true,
+  );
+  const calls = cDriverCalls(t, drivenPin);
+  if (calls.setup.length) setup.push("", ...calls.setup);
+  if (calls.loop.length) loop.push("", ...calls.loop);
   const blinks = ps.some((p) => p.type === "output");
   const components = [
     ...(has("bme280") ? ["i2cdev", "bmp280"] : []),
@@ -138,6 +174,7 @@ const esp32 = (t: FirmwareTarget): string => {
     ...includes,
     ...(defines.length ? ["", ...defines] : []),
     ...(globals.length ? ["", ...globals] : []),
+    ...(drivers.length ? ["", ...drivers] : []),
     "",
     "void app_main(void)",
     "{",
@@ -159,13 +196,21 @@ const esp32 = (t: FirmwareTarget): string => {
 const raspberryPi = (t: FirmwareTarget): string => {
   const ps = t.peripherals;
   const has = (type: string) => ps.some((p) => p.type === type);
-  const lines = ps.filter((p) => p.type === "output" || p.type === "input" || p.type === "hcsr04");
+  const lines = ps.filter(
+    (p) => p.type === "output" || p.type === "input" || p.type === "hcsr04" || isDriven(p),
+  );
   const outputs = ps.flatMap((p) =>
-    p.type === "output"
-      ? [{ id: ident(p.id), gpio: p.pin.gpio, label: p.name }]
-      : p.type === "hcsr04"
-        ? [{ id: `${ident(p.id)}_TRIG`, gpio: p.trig.gpio, label: `${p.id} trigger` }]
-        : [],
+    isDriven(p)
+      ? drivenPins(p).map(({ signal, pin }) => ({
+          id: `${ident(p.id)}_${signal}`,
+          gpio: pin.gpio,
+          label: `${p.id} ${signal}`,
+        }))
+      : p.type === "output"
+        ? [{ id: ident(p.id), gpio: p.pin.gpio, label: p.name }]
+        : p.type === "hcsr04"
+          ? [{ id: `${ident(p.id)}_TRIG`, gpio: p.trig.gpio, label: `${p.id} trigger` }]
+          : [],
   );
   const inputs = ps.flatMap((p) =>
     p.type === "input"
@@ -240,6 +285,37 @@ const raspberryPi = (t: FirmwareTarget): string => {
       "}",
     );
 
+  const drivers = cDrivers(
+    t,
+    {
+      write:
+        "gpiod_line_request_set_value(lines, pin, high ? GPIOD_LINE_VALUE_ACTIVE : GPIOD_LINE_VALUE_INACTIVE);",
+      wait: [
+        "struct timespec start, now;",
+        "clock_gettime(CLOCK_MONOTONIC, &start);",
+        "do clock_gettime(CLOCK_MONOTONIC, &now);",
+        "while ((now.tv_sec - start.tv_sec) * 1000000L + (now.tv_nsec - start.tv_nsec) / 1000 < (long)us);",
+      ],
+      clock: [
+        "const time_t t = time(NULL);",
+        "const struct tm *now = localtime(&t);",
+        "*left = now->tm_hour;",
+        "*right = now->tm_min;",
+        "*second = now->tm_sec;",
+      ],
+    },
+    true,
+  );
+  if (drivers.length)
+    helpers.push(
+      ...(helpers.length ? [""] : []),
+      "/* The requested GPIO lines, for the drivers below. */",
+      "static struct gpiod_line_request *lines;",
+      "",
+      ...drivers,
+    );
+  const calls = cDriverCalls(t, drivenPin);
+
   const setup: string[] = [];
   if (has("bme280"))
     setup.push(
@@ -272,6 +348,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
       'gpiod_request_config_set_consumer(request, "echidna");',
       "struct gpiod_line_request *req = gpiod_chip_request_lines(chip, request, config);",
       'if (!req) { perror("gpiod_chip_request_lines"); return 1; }',
+      ...(drivers.length ? ["lines = req;"] : []),
+      ...calls.setup,
     );
   }
 
@@ -314,6 +392,11 @@ const raspberryPi = (t: FirmwareTarget): string => {
           "}",
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        break;
       case "i2c":
         loop.push(`/* ${p.id} ${p.name}: on the I2C bus, with no driver here. */`);
         break;
@@ -329,6 +412,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
     }
   }
+  loop.push(...calls.loop);
   const blinks = has("output");
   const defines = [...outputs, ...inputs].map(
     (o) => `#define ${o.id}_PIN ${o.gpio} /* GPIO${o.gpio}: ${o.label} */`,
@@ -346,6 +430,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
     "",
     "#define _POSIX_C_SOURCE 200809L",
     "#include <stdbool.h>",
+    "#include <stdint.h>",
     "#include <stdio.h>",
     "#include <string.h>",
     "#include <glob.h>",

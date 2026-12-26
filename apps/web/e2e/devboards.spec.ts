@@ -33,15 +33,104 @@ for (const { locale, messages } of locales) {
       await page.reload();
     });
 
+    test("the empty schematic offers Raspberry Pi projects, and Simulate waits for a part", async ({
+      page,
+    }) => {
+      const simulate = page.getByRole("button", { name: s.simulate, exact: true });
+      await expect(simulate).toHaveAttribute("aria-disabled", "true");
+      await expect(simulate).toHaveAttribute("aria-pressed", "false");
+
+      const projects = page
+        .getByTestId("schematic")
+        .getByRole("group", { name: s.schematic.piProjects });
+      await expect(projects.getByRole("button")).toHaveText([
+        messages.Builds["pi-alarm-clock"].name,
+        messages.Builds["pi-shadow-detector"].name,
+        messages.Builds["pi-weather-station"].name,
+        messages.Builds["pi-thermometer"].name,
+      ]);
+      await projects.getByRole("button", { name: messages.Builds["pi-alarm-clock"].name }).click();
+
+      // The Pi with its display and buzzer plugged in, every check passing, and code for it.
+      for (const [id, part] of [
+        ["B1", "raspberry-pi-5"],
+        ["S1", "oled-ssd1306"],
+        ["S2", "buzzer-module-active"],
+      ] as const)
+        await expect(
+          page.getByRole("button", {
+            name: fill(s.schematic.partLabel, { id, name: partName(part) }),
+          }),
+        ).toBeVisible();
+      await expect(page.getByRole("region", { name: s.validator.label })).toContainText(
+        s.validator.allPassed,
+      );
+      await expect(simulate).toHaveAttribute("aria-disabled", "false");
+      await expect(simulate).toHaveAttribute("aria-pressed", "true");
+
+      // The display is powered from the Pi, so its screen is lit and shows the time; pausing darkens it.
+      await page
+        .getByRole("button", {
+          name: fill(s.schematic.partLabel, { id: "S1", name: partName("oled-ssd1306") }),
+        })
+        .click();
+      const screen = page
+        .getByRole("region", { name: s.inspector.title })
+        .getByRole("region", { name: s.inspector.screen.title });
+      await expect(
+        screen.getByRole("img", { name: /^\d\d:\d\d · \d{4}-\d\d-\d\d$/ }),
+      ).toBeVisible();
+      await simulate.click();
+      await expect(screen.getByRole("img", { name: s.inspector.screen.off })).toBeVisible();
+      await expect(screen).toContainText(s.inspector.screen.paused);
+    });
+
+    test("a powered buzzer is heard until it is muted", async ({ page }) => {
+      // Counts tones as they start, as a test can't listen.
+      await page.addInitScript(() => {
+        const heard = { tones: 0 };
+        Object.assign(window, { heard });
+        const start = AudioParam.prototype.setTargetAtTime;
+        AudioParam.prototype.setTargetAtTime = function (target, ...rest) {
+          if (target > 0) heard.tones++;
+          return start.call(this, target, ...rest);
+        };
+      });
+      await page.reload();
+      const tones = () =>
+        page.evaluate(() => (window as unknown as { heard: { tones: number } }).heard.tones);
+
+      await page
+        .getByTestId("schematic")
+        .getByRole("button", { name: messages.Builds["pi-alarm-clock"].name })
+        .click();
+      await page
+        .getByRole("button", {
+          name: fill(s.schematic.partLabel, { id: "S2", name: partName("buzzer-module-active") }),
+        })
+        .click();
+      const buzzer = page
+        .getByRole("region", { name: s.inspector.title })
+        .getByRole("region", { name: s.inspector.buzzer.title });
+      await expect(buzzer).toContainText(template(s.inspector.buzzer.beeping));
+      await expect.poll(tones).toBeGreaterThan(0);
+
+      await buzzer.getByRole("button", { name: s.inspector.buzzer.mute, exact: true }).click();
+      const before = await tones();
+      // The program sounds it every other second, so two and a half seconds covers a whole turn.
+      await page.waitForTimeout(2500);
+      expect(await tones()).toBe(before);
+      await buzzer.getByRole("button", { name: s.inspector.buzzer.unmute, exact: true }).click();
+      await expect.poll(tones).toBeGreaterThan(before);
+    });
+
     test("an incompatible sensor is blocked from a dev-board slot with the reason, and one that fits plugs in", async ({
       page,
     }) => {
-      // The output panel offers the same dev boards, so this is the schematic's button.
+      // A bare Raspberry Pi comes from the library; the empty schematic offers Pi projects instead.
       await page
-        .getByTestId("schematic")
-        .getByRole("button", {
-          name: fill(s.schematic.startFromBoard, { board: partName("raspberry-pi-4") }),
-        })
+        .getByRole("complementary", { name: s.library.title })
+        .getByRole("button", { name: new RegExp(partName("raspberry-pi-4")) })
         .click();
       const inspector = page.getByRole("region", { name: s.inspector.title });
       const library = page.getByRole("complementary", { name: s.library.title });
@@ -71,12 +160,10 @@ for (const { locale, messages } of locales) {
     test("swapping the host board says beforehand which boards keep the plugged-in sensor, and why the others don't", async ({
       page,
     }) => {
-      // The output panel offers the same dev boards, so this is the schematic's button.
+      // A bare Raspberry Pi comes from the library; the empty schematic offers Pi projects instead.
       await page
-        .getByTestId("schematic")
-        .getByRole("button", {
-          name: fill(s.schematic.startFromBoard, { board: partName("raspberry-pi-4") }),
-        })
+        .getByRole("complementary", { name: s.library.title })
+        .getByRole("button", { name: new RegExp(partName("raspberry-pi-4")) })
         .click();
       const inspector = page.getByRole("region", { name: s.inspector.title });
       await page

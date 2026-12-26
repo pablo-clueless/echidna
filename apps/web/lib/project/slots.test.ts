@@ -25,8 +25,20 @@ describe("slotSwaps", () => {
       parts,
       "S1",
     );
-    // The HC-SR04's 5 V echo is too much for the Pi's pins; the BME280 speaks I²C, not GPIO.
-    expect(verdicts(swaps)).toEqual({ bme280: false, "hc-sr04": false });
+    // The HC-SR04's 5 V echo is too much for the Pi's pins; the BME280 and the OLED speak I²C, not GPIO.
+    expect(verdicts(swaps)).toEqual({
+      bme280: false,
+      "hc-sr04": false,
+      "oled-ssd1306": false,
+      "lcd-1602-i2c": false,
+      "lcd-1602-pcf8574": false,
+      "led-display-tm1637": true,
+      "led-matrix-max7219": true,
+      "rgb-led-apa102": true,
+      "buzzer-module-passive": true,
+      "buzzer-module-active": true,
+      "light-sensor-ldr": true,
+    });
     expect(
       swaps
         .find((s) => s.specId === "hc-sr04")

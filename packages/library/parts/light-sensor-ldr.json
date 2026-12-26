@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "id": "light-sensor-ldr",
+  "name": "Light sensor module, photoresistor with digital output",
+  "kind": "sensor",
+  "deviceTypes": ["iot"],
+  "pins": [
+    {
+      "id": "vcc",
+      "name": "VCC"
+    },
+    {
+      "id": "gnd",
+      "name": "GND"
+    },
+    {
+      "id": "do",
+      "name": "DO"
+    }
+  ],
+  "params": {},
+  "ratings": {},
+  "interfaces": [
+    {
+      "protocol": "gpio"
+    }
+  ],
+  "supply": {
+    "pinId": "vcc",
+    "groundPinId": "gnd",
+    "minVoltage": {
+      "value": 3.3,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Open Electronics LDR photoresistor light sensor module specification: supply 3.3 V to 5 V DC"
+    },
+    "maxVoltage": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "datasheet",
+      "reference": "Open Electronics LDR photoresistor light sensor module specification: supply 3.3 V to 5 V DC"
+    },
+    "current": {
+      "value": 0.015,
+      "unit": "A",
+      "source": "estimated",
+      "reference": "No maker's figure found for the supply current. 15 mA is taken as an upper bound: it is the most Open Electronics lets the digital output deliver, and the comparator and indicator LEDs draw a few milliamps"
+    },
+    "maxInput": {
+      "value": 5.0,
+      "unit": "V",
+      "source": "estimated",
+      "reference": "Assumed equal to the highest supply voltage"
+    },
+    "signals": {
+      "IO1": "do"
+    }
+  },
+  "model": "load",
+  "footprintId": "header/light-sensor-ldr",
+  "meshUrl": "generic/pin-header"
+}

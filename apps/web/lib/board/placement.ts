@@ -111,7 +111,14 @@ export const freeBoardSpot = (
   footprint: Footprint,
   placed: { at: BoardPlacement; footprint: Footprint }[],
   size: BoardSize = BOARD,
-): { x: number; z: number } => {
+): { x: number; z: number } => findSpot(footprint, placed, size) ?? { x: 0, z: 0 };
+
+/** The free position closest to the centre, in metres, or `null` when the part doesn't fit anywhere. */
+const findSpot = (
+  footprint: Footprint,
+  placed: { at: BoardPlacement; footprint: Footprint }[],
+  size: BoardSize,
+): { x: number; z: number } | null => {
   const taken = placed.map(({ at, footprint: f }) =>
     courtyardAt(f, at.x * 1000, at.z * 1000, at.rotation),
   );
@@ -133,5 +140,43 @@ export const freeBoardSpot = (
       Math.abs(z) + halfH > size.depth / 2 - CORNER_KEEPOUT;
     if (!inCorner && !taken.some((t) => overlaps(rect, t))) return { x: x / 1000, z: z / 1000 };
   }
-  return { x: 0, z: 0 };
+  return null;
+};
+
+/** How much the board grows at a time when a part doesn't fit, in millimetres. */
+const GROWTH = 5;
+
+/**
+ * Where a new part goes, on a larger board if it doesn't fit on this one, as a Raspberry Pi doesn't on the default
+ * outline. The board grows on its right or front edge, so parts already placed keep their arrangement; as the
+ * board's origin is its centre, they shift by half the growth.
+ * @param footprint - The new part's footprint.
+ * @param placed - Parts already on the board, each with its footprint.
+ * @param size - Board outline in millimetres.
+ * @returns The part's position and the shift for parts already placed, in metres, and the outline to use.
+ */
+export const roomOnBoard = (
+  footprint: Footprint,
+  placed: { at: BoardPlacement; footprint: Footprint }[],
+  size: BoardSize,
+): { spot: { x: number; z: number }; shift: { x: number; z: number }; size: BoardSize } => {
+  const { max } = BOARD_LIMITS;
+  let next = size;
+  for (;;) {
+    const shift = {
+      x: (size.width - next.width) / 2000,
+      z: (size.depth - next.depth) / 2000,
+    };
+    const moved = placed.map((p) => ({
+      ...p,
+      at: { ...p.at, x: p.at.x + shift.x, z: p.at.z + shift.z },
+    }));
+    const spot = findSpot(footprint, moved, next);
+    if (spot) return { spot, shift, size: next };
+    const deeper = next.depth < max.depth && (next.depth <= next.width || next.width >= max.width);
+    if (deeper) next = { ...next, depth: Math.min(max.depth, next.depth + GROWTH) };
+    else if (next.width < max.width)
+      next = { ...next, width: Math.min(max.width, next.width + GROWTH) };
+    else return { spot: { x: 0, z: 0 }, shift: { x: 0, z: 0 }, size };
+  }
 };

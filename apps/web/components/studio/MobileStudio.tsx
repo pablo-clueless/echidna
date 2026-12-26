@@ -18,13 +18,13 @@ import { cn } from "@/lib/utils";
 type Sheet = "library" | "schematic" | "inspector" | "output";
 
 const sheets: { key: Sheet; icon: ReactNode; panel: ReactNode }[] = [
-  { key: "library", icon: <Package />, panel: <LibrarySidebar tab="" /> },
+  { key: "library", icon: <Package />, panel: <LibrarySidebar tab="library" /> },
   { key: "schematic", icon: <Spline />, panel: <SchematicPanel /> },
   { key: "inspector", icon: <MousePointerClick />, panel: <InspectorPanel /> },
   { key: "output", icon: <Code2 />, panel: <CodeOutputPanel /> },
 ];
 
-export const MobileStudio = () => {
+export const MobileStudio = ({ signedIn }: { signedIn?: boolean | undefined }) => {
   const t = useTranslations("Studio");
   const [sheet, setSheet] = useState<Sheet>("library");
   const [open, setOpen] = useState(false);
@@ -32,7 +32,7 @@ export const MobileStudio = () => {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <TopBar />
+      <TopBar signedIn={signedIn} />
       <div className="min-h-0 flex-1">
         <Viewport />
       </div>

@@ -18,6 +18,7 @@ export type FitCheckId =
   | "railCurrent"
   | "logicIntoHost"
   | "logicIntoPart"
+  | "logicThreshold"
   | "thermal"
   | "chargerBudget"
   | "psuBudget"
@@ -168,6 +169,16 @@ export const checkSlotFit = (
             limit: supply.maxInput.value,
             unit: "V",
           },
+        ),
+      );
+    // Short of the part's guaranteed threshold a high often still reads as one, so this warns rather than blocks.
+    if (logicHigh && supply.minHigh)
+      checks.push(
+        check(
+          "logicThreshold",
+          logicHigh.value < supply.minHigh.value - 1e-9 ? "warn" : "pass",
+          [logicHigh, supply.minHigh],
+          { actual: logicHigh.value, limit: supply.minHigh.value, unit: "V" },
         ),
       );
     if (slot.thermalBudget) {

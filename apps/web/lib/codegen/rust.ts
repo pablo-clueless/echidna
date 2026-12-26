@@ -1,9 +1,13 @@
 import { file, type GeneratedCode, header, indent, lineComment, SPEED_OF_SOUND } from "./common";
-import { type FirmwareTarget, ident } from "./model";
+import { drivenPins, isDriven, rustDriverCalls, rustDrivers, rustNeeds } from "./drivers";
+import { type FirmwareTarget, ident, type Peripheral } from "./model";
 import { piConfigLines } from "./linux";
 
 /** Rust names are snake case: `S1` → `s1`. */
 const local = (id: string) => ident(id).toLowerCase();
+
+/** The variable for a driven part's signal pin, such as `s1_clk`. */
+const drivenPin = (p: Peripheral, signal: string) => `${local(p.id)}_${signal.toLowerCase()}`;
 
 /** The HC-SR04's trigger pulse and echo timing, written inline so it needs no generic pin types. */
 const hcsr04Block = (
@@ -57,7 +61,7 @@ const esp32 = (t: FirmwareTarget): string => {
     ...(has("ds18b20")
       ? ["use ds18b20::{Ds18b20, Resolution};", "use one_wire_bus::OneWire;"]
       : []),
-    ...(has("hcsr04") ? ["use std::time::{Duration, Instant};"] : []),
+    ...(has("hcsr04") || rustNeeds(t).timing ? ["use std::time::{Duration, Instant};"] : []),
   ];
   const setup = [
     "esp_idf_svc::sys::link_patches();",
@@ -122,6 +126,15 @@ const esp32 = (t: FirmwareTarget): string => {
           }),
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin } of drivenPins(p))
+          setup.push(
+            `let mut ${drivenPin(p, signal)} = PinDriver::output(pins.gpio${pin.gpio})?; // ${p.id} ${signal}`,
+          );
+        break;
       case "i2c":
         setup.push("", `// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -135,6 +148,14 @@ const esp32 = (t: FirmwareTarget): string => {
         break;
     }
   }
+  const drivers = rustDrivers(t);
+  const calls = rustDriverCalls(
+    t,
+    drivenPin,
+    (pin) => `{ let _ = ${pin}.set_level(high.into()); }`,
+  );
+  setup.push(...calls.setup);
+  loop.push(...calls.loop);
   const blinks = has("output");
   return file([
     ...lineComment(
@@ -153,6 +174,7 @@ const esp32 = (t: FirmwareTarget): string => {
       ),
     ),
     ...uses,
+    ...(drivers.length ? ["", ...drivers] : []),
     "",
     "fn main() -> anyhow::Result<()> {",
     ...indent([
@@ -174,13 +196,17 @@ const esp32 = (t: FirmwareTarget): string => {
 const raspberryPi = (t: FirmwareTarget): string => {
   const ps = t.peripherals;
   const has = (type: string) => ps.some((p) => p.type === type);
-  const gpio = ps.some((p) => p.type === "output" || p.type === "input" || p.type === "hcsr04");
+  const gpio = ps.some(
+    (p) => p.type === "output" || p.type === "input" || p.type === "hcsr04" || isDriven(p),
+  );
+  const { chrono, timing } = rustNeeds(t);
   const sysfs = has("bme280") || has("ds18b20");
   const uses = [
     ...(sysfs ? ["use std::fs;", "use std::path::{Path, PathBuf};"] : []),
     "use std::thread;",
-    `use std::time::${has("hcsr04") ? "{Duration, Instant}" : "Duration"};`,
+    `use std::time::${has("hcsr04") || timing ? "{Duration, Instant}" : "Duration"};`,
     ...(gpio ? ["", "use rppal::gpio::Gpio;"] : []),
+    ...(chrono ? ["use chrono::Timelike;"] : []),
   ];
   const helpers: string[] = [];
   if (sysfs)
@@ -208,6 +234,10 @@ const raspberryPi = (t: FirmwareTarget): string => {
       "    })",
       "}",
     );
+
+  const drivers = rustDrivers(t);
+  if (drivers.length) helpers.push(...(helpers.length ? [""] : []), ...drivers);
+  const calls = rustDriverCalls(t, drivenPin, (pin) => `${pin}.write(high.into())`);
 
   const setup: string[] = [];
   if (gpio) setup.push("let gpio = Gpio::new()?;");
@@ -253,6 +283,15 @@ const raspberryPi = (t: FirmwareTarget): string => {
           }),
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin } of drivenPins(p))
+          setup.push(
+            `let mut ${drivenPin(p, signal)} = gpio.get(${pin.gpio})?.into_output_low(); // ${p.id} ${signal}`,
+          );
+        break;
       case "i2c":
         loop.push(`// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -266,6 +305,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
     }
   }
+  setup.push(...calls.setup);
+  loop.push(...calls.loop);
   const blinks = has("output");
   return file([
     ...lineComment(
@@ -274,7 +315,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
         "Rust (stable) on Raspberry Pi OS" +
           (gpio ? ', with the rppal crate (rppal = "0.22").' : "."),
         [
-          "cargo new echidna && cd echidna" + (gpio ? " && cargo add rppal@0.22" : ""),
+          "cargo new echidna && cd echidna" +
+            (gpio ? ` && cargo add rppal@0.22${chrono ? " chrono@0.4" : ""}` : ""),
           "Save this as src/main.rs, then: cargo run --release",
         ],
         piConfigLines(t),

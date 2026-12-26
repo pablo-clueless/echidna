@@ -146,3 +146,46 @@ describe("code details", () => {
     expect(code).toMatch(/Map\.entry\("S2 temperature_c", "DS18B20[^"]*, °C"\)/);
   });
 });
+
+describe("parts driven pin by pin", () => {
+  beforeEach(() => store().clear());
+
+  /** Each part with the call its program makes in C. */
+  const driven = {
+    "led-display-tm1637": "tm1637_show(S1_CLK_PIN, S1_DIO_PIN, left, right);",
+    "led-matrix-max7219": "max7219_show(S1_DIN_PIN, S1_CS_PIN, S1_CLK_PIN,",
+    "rgb-led-apa102": "apa102_show(S1_DI_PIN, S1_CI_PIN,",
+    "buzzer-module-passive": "beep(S1_IO_PIN);",
+  };
+
+  describe.each(Object.entries(driven))("%s", (specId, call) => {
+    it.each(["esp32-devkitc", "raspberry-pi-4", "raspberry-pi-5", "arduino-uno-r4"])(
+      "is driven on %s",
+      (board) => {
+        build(board, { gpio: specId });
+        const cpp = generateCode(store(), partsById, "cpp")?.code ?? "";
+        expect(cpp).toContain(call);
+        if (board === "arduino-uno-r4") return;
+        expect(generateCode(store(), partsById, "c")?.code).toContain(call);
+        const name = call.replace(/\(.*/, "");
+        const camel = name.replace(/_(.)/, (_, c: string) => c.toUpperCase());
+        expect(generateCode(store(), partsById, "rust")?.code).toContain(`    ${name}(`);
+        expect(generateCode(store(), partsById, "go")?.code).toContain(`${camel}(s1`);
+        if (board.startsWith("raspberry"))
+          expect(generateCode(store(), partsById, "java")?.code).toContain(`${camel}(s1`);
+      },
+    );
+  });
+
+  it("wires the matrix's clock to the third GPIO signal", () => {
+    build("raspberry-pi-5", { gpio: "led-matrix-max7219" });
+    expect(firmwareTarget(store(), partsById)?.peripherals).toEqual([
+      expect.objectContaining({
+        type: "max7219",
+        din: expect.objectContaining({ gpio: 23 }),
+        cs: expect.objectContaining({ gpio: 24 }),
+        clk: expect.objectContaining({ gpio: 25 }),
+      }),
+    ]);
+  });
+});

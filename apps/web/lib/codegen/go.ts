@@ -7,7 +7,8 @@ import {
   lineComment,
   SPEED_OF_SOUND,
 } from "./common";
-import { type FirmwareTarget, ident } from "./model";
+import { drivenPins, goDriverCalls, goDrivers, isDriven } from "./drivers";
+import { type FirmwareTarget, ident, type Peripheral } from "./model";
 import { piConfigLines } from "./linux";
 
 const TAB = "\t";
@@ -23,6 +24,10 @@ const BOOL_TO_INT = [
 
 /** Go names start lower case for package-private values: `S1` → `s1`. */
 const local = (id: string) => ident(id).toLowerCase();
+
+/** The variable that sets a driven part's signal pin, such as `s1Clk`. */
+const drivenPin = (p: Peripheral, signal: string) =>
+  `${local(p.id)}${signal.charAt(0)}${signal.slice(1).toLowerCase()}`;
 
 /** TinyGo on the ESP32, with drivers from tinygo.org/x/drivers. */
 const esp32 = (t: FirmwareTarget): string => {
@@ -102,6 +107,19 @@ const esp32 = (t: FirmwareTarget): string => {
           "}",
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin } of drivenPins(p)) {
+          const gpio = `machine.GPIO${pin.gpio}`;
+          setup.push(
+            "",
+            `${gpio}.Configure(machine.PinConfig{Mode: machine.PinOutput}) // ${p.id} ${signal}`,
+            `${drivenPin(p, signal)} := setPin(${gpio}.Set)`,
+          );
+        }
+        break;
       case "i2c":
         setup.push("", `// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -123,6 +141,10 @@ const esp32 = (t: FirmwareTarget): string => {
         break;
     }
   }
+  const drivers = goDrivers(t);
+  const calls = goDriverCalls(t, drivenPin);
+  if (calls.setup.length) setup.push("", ...calls.setup);
+  if (calls.loop.length) loop.push("", ...calls.loop);
   const blinks = has("output");
   const reads = has("input");
   return file([
@@ -137,6 +159,7 @@ const esp32 = (t: FirmwareTarget): string => {
     "import (",
     ...tabs(imports),
     ")",
+    ...(drivers.length ? ["", ...drivers] : []),
     "",
     "func main() {",
     ...tabs([
@@ -159,7 +182,9 @@ const esp32 = (t: FirmwareTarget): string => {
 const raspberryPi = (t: FirmwareTarget): string => {
   const ps = t.peripherals;
   const has = (type: string) => ps.some((p) => p.type === type);
-  const gpio = ps.some((p) => p.type === "output" || p.type === "input" || p.type === "hcsr04");
+  const gpio = ps.some(
+    (p) => p.type === "output" || p.type === "input" || p.type === "hcsr04" || isDriven(p),
+  );
   const sysfs = has("bme280") || has("ds18b20");
   const imports = [
     '"fmt"',
@@ -230,6 +255,9 @@ const raspberryPi = (t: FirmwareTarget): string => {
       `${TAB}return end.Sub(start).Seconds() * ${SPEED_OF_SOUND} / 2, true`,
       "}",
     );
+  const drivers = goDrivers(t);
+  if (drivers.length) helpers.push(...(helpers.length ? [""] : []), ...drivers);
+  const calls = goDriverCalls(t, drivenPin);
   const pin = (v: string, gpioNumber: number, comment: string) => [
     `${v} := gpioreg.ByName("GPIO${gpioNumber}") // ${comment}`,
     `if ${v} == nil {`,
@@ -280,6 +308,18 @@ const raspberryPi = (t: FirmwareTarget): string => {
           "}",
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin: at } of drivenPins(p)) {
+          const name = drivenPin(p, signal);
+          setup.push(
+            ...pin(`${name}Pin`, at.gpio, `${p.id} ${signal}`),
+            `${name} := setPin(func(high bool) { ${name}Pin.Out(gpio.Level(high)) })`,
+          );
+        }
+        break;
       case "i2c":
         loop.push(`// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -293,6 +333,8 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
     }
   }
+  setup.push(...calls.setup);
+  loop.push(...calls.loop);
   const blinks = has("output");
   return file([
     ...lineComment(

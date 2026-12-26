@@ -14,6 +14,7 @@ import { boundsOf, SymbolGlyph } from "./schematic/SymbolGlyph";
 import { useProjectStore } from "@/stores/project";
 import { useLayoutStore } from "@/stores/layout";
 import { useStudioStore } from "@/stores/studio";
+import { partOffered } from "@/lib/features";
 import { partKey } from "@/lib/messageKeys";
 import { TabPanel } from "../ui/tab-panel";
 import { PanelEmpty } from "./PanelEmpty";
@@ -112,6 +113,7 @@ export const LibrarySidebar = ({ tab }: Props) => {
       parts: parts.filter(
         (p) =>
           (c.kinds as readonly string[]).includes(p.kind) &&
+          partOffered(p) &&
           (!("device" in c) || p.deviceTypes.includes(c.device)) &&
           (!needle ||
             tParts(`${partKey(p.id)}.name`)

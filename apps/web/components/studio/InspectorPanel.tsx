@@ -8,11 +8,14 @@ import { partsById } from "@echidna/library";
 import { useMemo } from "react";
 
 import { deriveNets, editableParams, paramValue } from "@/lib/project/model";
+import { CircuitLaws, JunctionLaw } from "./inspector/CircuitLaws";
 import { SwitchOnResponse } from "./inspector/SwitchOnResponse";
 import { BoardSizeFields } from "./inspector/BoardSizeFields";
 import { SwapSuggestions } from "./inspector/SwapSuggestions";
+import { ScreenPreview } from "./inspector/ScreenPreview";
 import { VariantPicker } from "./inspector/VariantPicker";
 import { SwitchControl } from "./inspector/SwitchControl";
+import { BuzzerStatus } from "./inspector/BuzzerStatus";
 import { AmbientField } from "./inspector/AmbientField";
 import { RatingMeter } from "./inspector/RatingMeter";
 import { paramKey, partKey } from "@/lib/messageKeys";
@@ -165,6 +168,11 @@ const ComponentInspector = ({
           </section>
         )}
 
+        <ScreenPreview componentId={component.id} spec={spec} />
+        <BuzzerStatus componentId={component.id} spec={spec} />
+
+        <CircuitLaws componentId={component.id} />
+
         <SwitchOnResponse component={component} spec={spec} />
 
         {checks.length > 0 && (
@@ -215,6 +223,7 @@ const WireInspector = ({ wireId }: { wireId: string }) => {
           value={net.pins.map((p) => `${p.componentId}.${p.pinId}`).join(", ")}
         />
       </dl>
+      {node !== undefined && <JunctionLaw node={node} />}
     </div>
   );
 };

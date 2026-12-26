@@ -8,7 +8,7 @@ import Lenis from "lenis";
 export const SmoothScroll = () => {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -72 } });
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -48 } });
     return () => lenis.destroy();
   }, []);
 

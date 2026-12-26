@@ -172,6 +172,8 @@ export type SupplySpec = {
   current: SpecValue;
   /** Voltage the part drives its outputs high to. Defaults to its supply voltage. */
   logicHigh?: SpecValue;
+  /** Lowest voltage the part's signal pins are sure to read as high, where its maker gives one. */
+  minHigh?: SpecValue;
   /** Highest voltage the part's signal pins can take. */
   maxInput: SpecValue;
   /** The part's signal pins by signal name, matched to the slot's `signals`. */

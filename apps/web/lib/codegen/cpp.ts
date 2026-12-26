@@ -8,11 +8,15 @@ import {
   lineComment,
   SPEED_OF_SOUND,
 } from "./common";
-import { type FirmwareTarget, ident, type Pin } from "./model";
+import { type FirmwareTarget, ident, type Peripheral, type Pin } from "./model";
+import { cDriverCalls, cDrivers, drivenPins, isDriven } from "./drivers";
 import { piConfigLines, piGpioChip } from "./linux";
 
 /** How Arduino code names a pin: the number, or the analogue constant such as `A4`. */
 const arduinoPin = (pin: Pin) => pin.arduino;
+
+/** The constant a driven part's signal pin is defined as, such as `S1_CLK_PIN`. */
+const drivenPin = (p: Peripheral, signal: string) => `${ident(p.id)}_${signal}_PIN`;
 
 /** An Arduino sketch, for the ESP32's Arduino core or the UNO R4's. */
 const arduino = (t: FirmwareTarget): string => {
@@ -70,6 +74,15 @@ const arduino = (t: FirmwareTarget): string => {
         setup.push(`pinMode(${id}_TRIG, OUTPUT);`, `pinMode(${id}_ECHO, INPUT);`);
         loop.push(`print("${p.id}", "distance_m", hcsr04Metres(${id}_TRIG, ${id}_ECHO), 2);`);
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        for (const { signal, pin } of drivenPins(p)) {
+          globals.push(`const int ${id}_${signal}_PIN = ${arduinoPin(pin)}; // ${pin.label}`);
+          setup.push(`pinMode(${id}_${signal}_PIN, OUTPUT);`);
+        }
+        break;
       case "i2c":
         setup.push(`// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -85,6 +98,22 @@ const arduino = (t: FirmwareTarget): string => {
         break;
     }
   }
+  const drivers = cDrivers(
+    t,
+    {
+      write: "digitalWrite(pin, high ? HIGH : LOW);",
+      wait: ["delayMicroseconds(us);"],
+      clock: [
+        "const int s = (int)(millis() / 1000);",
+        "*left = s / 60 % 100;",
+        "*right = *second = s % 60;",
+      ],
+    },
+    false,
+  );
+  const calls = cDriverCalls(t, drivenPin);
+  setup.push(...calls.setup);
+  loop.push(...calls.loop);
   const blinks = has("output");
   const helpers = [
     '// Prints one reading as "<designator> <quantity>=<value>".',
@@ -110,6 +139,7 @@ const arduino = (t: FirmwareTarget): string => {
           "}",
         ]
       : []),
+    ...(drivers.length ? ["", ...drivers] : []),
   ];
 
   return file([
@@ -151,11 +181,16 @@ const raspberryPi = (t: FirmwareTarget): string => {
   const ps = t.peripherals;
   const has = (type: string) => ps.some((p) => p.type === type);
   const outputs = ps.flatMap((p) =>
-    p.type === "output"
-      ? [{ name: ident(p.id), gpio: p.pin.gpio }]
-      : p.type === "hcsr04"
-        ? [{ name: `${ident(p.id)}_TRIG`, gpio: p.trig.gpio }]
-        : [],
+    isDriven(p)
+      ? drivenPins(p).map(({ signal, pin }) => ({
+          name: `${ident(p.id)}_${signal}`,
+          gpio: pin.gpio,
+        }))
+      : p.type === "output"
+        ? [{ name: ident(p.id), gpio: p.pin.gpio }]
+        : p.type === "hcsr04"
+          ? [{ name: `${ident(p.id)}_TRIG`, gpio: p.trig.gpio }]
+          : [],
   );
   const inputs = ps.flatMap((p) =>
     p.type === "input"
@@ -220,6 +255,35 @@ const raspberryPi = (t: FirmwareTarget): string => {
       "}",
     );
 
+  const drivers = cDrivers(
+    t,
+    {
+      write:
+        "lines->set_value(pin, high ? gpiod::line::value::ACTIVE : gpiod::line::value::INACTIVE);",
+      wait: [
+        "const auto end = std::chrono::steady_clock::now() + std::chrono::microseconds(us);",
+        "while (std::chrono::steady_clock::now() < end) {}",
+      ],
+      clock: [
+        "const std::time_t t = std::time(nullptr);",
+        "const std::tm *now = std::localtime(&t);",
+        "*left = now->tm_hour;",
+        "*right = now->tm_min;",
+        "*second = now->tm_sec;",
+      ],
+    },
+    false,
+  );
+  if (drivers.length)
+    helpers.push(
+      ...(helpers.length ? [""] : []),
+      "// The requested GPIO lines, for the drivers below.",
+      "static gpiod::line_request *lines = nullptr;",
+      "",
+      ...drivers,
+    );
+  const calls = cDriverCalls(t, drivenPin);
+
   const setup: string[] = [];
   if (has("bme280")) setup.push("const auto bme280 = bme280Device();");
   if (gpio) {
@@ -238,6 +302,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
         `    .add_line_settings({${inputs.map((o) => `${o.name}_PIN`).join(", ")}}, gpiod::line_settings().set_direction(direction::INPUT))`,
       );
     setup.push("    .do_request();");
+    if (drivers.length) setup.push("lines = &request;", ...calls.setup);
   }
 
   const loop: string[] = [];
@@ -268,6 +333,11 @@ const raspberryPi = (t: FirmwareTarget): string => {
           `    std::cout << "${p.id} error=no-echo" << std::endl;`,
         );
         break;
+      case "tm1637":
+      case "max7219":
+      case "apa102":
+      case "tone":
+        break;
       case "i2c":
         loop.push(`// ${p.id} ${p.name}: on the I2C bus, with no driver here.`);
         break;
@@ -283,6 +353,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
         break;
     }
   }
+  loop.push(...calls.loop);
   const blinks = has("output");
   const constants = [...outputs, ...inputs].map(
     (o) => `constexpr unsigned ${o.name}_PIN = ${o.gpio}; // GPIO${o.gpio}`,
@@ -299,6 +370,7 @@ const raspberryPi = (t: FirmwareTarget): string => {
     ),
     "",
     "#include <chrono>",
+    ...(drivers.length ? ["#include <cstdint>", "#include <ctime>"] : []),
     "#include <filesystem>",
     "#include <fstream>",
     "#include <iomanip>",

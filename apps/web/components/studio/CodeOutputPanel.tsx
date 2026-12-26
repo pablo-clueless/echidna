@@ -9,6 +9,7 @@ import Prism, { type Grammar } from "prismjs";
 import { useTranslations } from "next-intl";
 
 import { CODE_LANGUAGES, type CodeLanguage, firmwareTarget, generateCode } from "@/lib/codegen";
+import { hasStarterProjects, StarterProjects } from "./StarterProjects";
 import { projectPinout } from "@/lib/export/pinout";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ loadLanguages([...CODE_LANGUAGES]);
 const COPIED_MS = 1500;
 
 /** Dev boards code can be written for, offered when the project has none. */
-const devBoards = parts.filter((p) => p.host && p.kind === "devBoard");
+const devBoards = parts.filter((p) => p.host && p.kind === "devBoard" && !hasStarterProjects(p.id));
 
 /**
  * Starter code for the project's dev board in C, C++, Go, Rust or Java, generated from what is plugged into its slots
@@ -151,6 +152,7 @@ export const CodeOutputPanel = () => {
                 </Button>
               ))}
             </div>
+            <StarterProjects />
           </EmptyContent>
         </PanelEmpty>
       )}
