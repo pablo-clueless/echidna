@@ -41,7 +41,8 @@ export const SiteHeader = async () => {
           <ArrowLink
             href="/studio"
             size="sm"
-            className="justify-between whitespace-nowrap max-sm:gap-2 max-sm:pl-2 max-sm:text-xs sm:ml-2 sm:min-w-40"
+            // The smallest phones have no room for the arrow once a fallback font runs wide.
+            className="justify-between whitespace-nowrap max-[359px]:pr-2 max-sm:gap-2 max-sm:pl-2 max-sm:text-xs sm:ml-2 sm:min-w-40 max-[359px]:[&>span]:hidden"
           >
             {t("openStudio")}
           </ArrowLink>
