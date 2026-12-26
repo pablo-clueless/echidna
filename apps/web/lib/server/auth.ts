@@ -53,7 +53,9 @@ export type Viewer = { email: string; sessionId: string; admin: boolean };
  * @returns The person, or null.
  */
 export const viewer = async (): Promise<Viewer | null> => {
-  const session = await auth().api.getSession({ headers: await headers() });
+  // First, so a build without the app's settings leaves these pages for request time instead of failing.
+  const request = await headers();
+  const session = await auth().api.getSession({ headers: request });
   if (!session?.user.emailVerified) return null;
   const email = session.user.email.toLowerCase();
   if (!(await hasAccess(db(), email, adminEmail()))) return null;
